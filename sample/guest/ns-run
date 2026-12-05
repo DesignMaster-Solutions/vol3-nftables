@@ -1,0 +1,19 @@
+#!/bin/sh
+# ns-run <ns1|ns2>: runs inside a fresh network namespace (unshare -n). Loads /etc/nft/<ns>.nft, sends loopback
+# traffic so the counters are not zero, prints `nft -a list ruleset` (the truth the tests compare against), then
+# keeps the namespace alive. Nothing leaves the namespace: lo is its only interface.
+ns=$1
+ip link set lo up
+[ $ns = ns2 ] && ip addr add 192.0.2.1/24 dev lo
+if ! nft -f /etc/nft/$ns.nft; then echo "GUEST_FAILED nft -f $ns"; exit 1; fi
+ping -c 3 -W 1 127.0.0.1 >/dev/null
+for p in 8080 4444; do (nc -l -p $p -w 3 >/dev/null 2>&1 &); done
+sleep 1
+for p in 8080 8081 4444 31337 23; do echo "hello $ns $p" | timeout 2 nc -w 1 127.0.0.1 $p >/dev/null 2>&1; done
+[ $ns = ns2 ] && echo edr | timeout 2 nc -w 1 192.0.2.50 443 >/dev/null 2>&1
+sleep 3  # listeners and timeouts gone: no packet after the listing below
+echo "TRUTH nsinode ns=$ns $(readlink /proc/self/ns/net)"
+nft -a list ruleset | sed "s/^/TRUTH nft ns=$ns |/"
+echo "TRUTH end ns=$ns"
+touch /run/ready-$ns
+exec sleep 2147483647

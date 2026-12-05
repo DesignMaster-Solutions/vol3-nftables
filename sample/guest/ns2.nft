@@ -1,0 +1,17 @@
+# ns2: what an intruder adds (MITRE T1562.004): a verdict map that opens a backdoor port and a high-priority output
+# chain that drops the traffic of an EDR collector, with a misleading comment. The addresses are documentation ones.
+table inet persist {
+	map portmap {
+		type inet_service : verdict
+		elements = { 4444 : accept, 31337 : drop }
+	}
+	chain in {
+		type filter hook input priority -200; policy accept;
+		tcp dport vmap @portmap
+		tcp dport 4444 counter accept
+	}
+	chain out {
+		type filter hook output priority -200; policy accept;
+		ip daddr 192.0.2.50 tcp dport 443 counter drop comment "telemetry cache"
+	}
+}
