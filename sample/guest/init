@@ -1,19 +1,19 @@
 #!/bin/sh
 # PID 1 of the sample guest: load nf_tables and the expression modules, build a known ruleset in each of two network
-# namespaces (ns-run), print the truth (`nft -a list ruleset` per namespace, after the traffic), then idle.
+# namespaces (ns-run; ns3 is decoder coverage, not a scenario), print the truth (`nft -a list ruleset` per namespace, after the traffic), then idle.
 export PATH=/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin
 mount -t proc proc /proc
 mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev 2>/dev/null
 exec > /dev/console 2>&1
 echo "GUEST_BOOTED $(uname -r)"
-for m in nf_tables nft_ct nft_nat nft_chain_nat nft_masq nft_redir nft_log nft_limit nf_log_syslog; do
+for m in nf_tables nft_ct nft_nat nft_chain_nat nft_masq nft_redir nft_log nft_limit nf_log_syslog nfnetlink_log bridge nft_meta_bridge; do
   modprobe $m 2>/dev/null || echo "TRUTH nomodule $m"
 done
 echo "TRUTH modules $(cut -d' ' -f1 /proc/modules | sort | tr '\n' ' ')"
 echo "TRUTH nsinode ns=init $(readlink /proc/self/ns/net)"
 # each namespace stays alive after ns-run prints its truth (the shell execs a sleeper inside it)
-for ns in ns1 ns2; do
+for ns in ns1 ns2 ns3; do
   unshare -n /usr/local/bin/ns-run $ns &
   for i in $(seq 1 120); do [ -f /run/ready-$ns ] && break; sleep 1; done
   [ -f /run/ready-$ns ] || echo "GUEST_FAILED $ns not ready"

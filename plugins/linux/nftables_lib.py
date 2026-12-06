@@ -95,6 +95,25 @@ NH_IP = {(9, 1): ("protocol", "inet_proto"), (12, 4): ("saddr", "ipv4_addr"), (1
          (1, 1): ("dscp", "integer")}
 NH_IP6 = {(6, 1): ("nexthdr", "inet_proto"), (8, 16): ("saddr", "ipv6_addr"), (24, 16): ("daddr", "ipv6_addr"),
           (7, 1): ("hoplimit", "integer"), (4, 2): ("length", "integer")}
+NH_ARP = {(0, 2): ("htype", "integer"), (2, 2): ("ptype", "ether_type"), (4, 1): ("hlen", "integer"),
+          (5, 1): ("plen", "integer"), (6, 2): ("operation", "arp_op")}
+# symbol tables of nftables 1.0.9 (src/proto.c, src/meta.c, src/ct.c): value -> first name listed for it
+ICMP_TYPES = {0: "echo-reply", 3: "destination-unreachable", 4: "source-quench", 5: "redirect", 8: "echo-request",
+              9: "router-advertisement", 10: "router-solicitation", 11: "time-exceeded", 12: "parameter-problem",
+              13: "timestamp-request", 14: "timestamp-reply", 15: "info-request", 16: "info-reply",
+              17: "address-mask-request", 18: "address-mask-reply"}
+ICMP6_TYPES = {1: "destination-unreachable", 2: "packet-too-big", 3: "time-exceeded", 4: "parameter-problem",
+               128: "echo-request", 129: "echo-reply", 130: "mld-listener-query", 131: "mld-listener-report",
+               132: "mld-listener-done", 133: "nd-router-solicit", 134: "nd-router-advert",
+               135: "nd-neighbor-solicit", 136: "nd-neighbor-advert", 137: "nd-redirect", 138: "router-renumbering",
+               141: "ind-neighbor-solicit", 142: "ind-neighbor-advert", 143: "mld2-listener-report"}
+ARP_OPS = {1: "request", 2: "reply", 3: "rrequest", 4: "rreply", 8: "inrequest", 9: "inreply", 10: "nak"}
+PKT_TYPES = {0: "host", 1: "broadcast", 2: "multicast", 3: "other"}
+CT_DIRS = {0: "original", 1: "reply"}
+ARPHRD = {1: "ether", 512: "ppp", 768: "ipip", 769: "ipip6", 772: "loopback", 776: "sit", 778: "ipgre"}
+BITMASK_TYPES = ("ct_state", "ct_status", "tcp_flag")
+L4_IMPLIES_L3 = {"icmp": "ip", "ipv6-icmp": "ip6"}
+HEADER_NAME = {"ipv6-icmp": "icmpv6"}
 TH = {
     "tcp": {(0, 2): ("sport", "inet_service"), (2, 2): ("dport", "inet_service"), (4, 4): ("sequence", "integer"),
             (8, 4): ("ackseq", "integer"), (13, 1): ("flags", "tcp_flag"), (14, 2): ("window", "integer"),
@@ -105,6 +124,7 @@ TH = {
     "sctp": {(0, 2): ("sport", "inet_service"), (2, 2): ("dport", "inet_service")},
     "dccp": {(0, 2): ("sport", "inet_service"), (2, 2): ("dport", "inet_service")},
     "icmp": {(0, 1): ("type", "icmp_type"), (1, 1): ("code", "integer")},
+    "ipv6-icmp": {(0, 1): ("type", "icmpv6_type"), (1, 1): ("code", "integer")},
     "th": {(0, 2): ("sport", "inet_service"), (2, 2): ("dport", "inet_service")},
 }
 LL_ETHER = {(0, 6): ("daddr", "ether_addr"), (6, 6): ("saddr", "ether_addr"), (12, 2): ("type", "ether_type")}
@@ -156,6 +176,18 @@ def fmt_value(dtype, b):
         return bits_names(_int_le(b[:4]), CT_STATUS_BITS)
     if dtype == "tcp_flag":
         return bits_names(b[0], TCP_FLAG_BITS)
+    if dtype == "icmp_type":
+        return ICMP_TYPES.get(b[0], str(b[0]))
+    if dtype == "icmpv6_type":
+        return ICMP6_TYPES.get(b[0], str(b[0]))
+    if dtype == "pkt_type":
+        return PKT_TYPES.get(b[0], str(b[0]))
+    if dtype == "ct_dir":
+        return CT_DIRS.get(b[0], str(b[0]))
+    if dtype == "arp_op":
+        return ARP_OPS.get(_int_be(b[:2]), str(_int_be(b[:2])))
+    if dtype == "iface_type":  # meta iiftype is host order
+        return ARPHRD.get(_int_le(b[:2]), "0x%04x" % _int_le(b[:2]))
     if dtype == "ether_addr":
         return ":".join("%02x" % x for x in b[:6])
     if dtype == "ether_type":
@@ -345,8 +377,9 @@ class RuleText:
         self.regs = {}
         self.stmts = []         # [text or None]
         self.deps = {}          # 'l3'|'l4' -> index in stmts of a removable dependency
-        self.l3 = {"ip": "ip", "ip6": "ip6"}.get(family)
+        self.l3 = {"ip": "ip", "ip6": "ip6", "arp": "arp"}.get(family)
         self.l4 = None
+        self.l2 = "ether" if family in ("bridge", "netdev") else None
 
     def raw(self, e):
         self.stmts.append("[%s %s]" % (e["name"], e["f"].get("raw", b"").hex()))
@@ -371,7 +404,7 @@ class RuleText:
         if base == 1:
             self._use_dep("l3")
             l3 = self.l3
-            table = {"ip": NH_IP, "ip6": NH_IP6}.get(l3)
+            table = {"ip": NH_IP, "ip6": NH_IP6, "arp": NH_ARP}.get(l3)
             if table and (off, ln) in table:
                 name, dt = table[(off, ln)]
                 sel = Sel("payload", "%s %s" % (l3, name), dt, ln, proto=l3, base=base)
@@ -383,12 +416,14 @@ class RuleText:
                                   mask=b"\xff" * ln + b"\0" * (flen - ln), xor=b"\0" * flen)
         elif base == 2:
             self._use_dep("l4")
+            if L4_IMPLIES_L3.get(self.l4) == self.deps.get("l3", (0, None))[1]:
+                self._use_dep("l3")  # icmp implies ipv4: nft drops the meta nfproto ipv4 it added for it
             proto = self.l4 or "th"
             table = TH.get(proto, TH["th"])
             if (off, ln) in table:
                 name, dt = table[(off, ln)]
-                sel = Sel("payload", "%s %s" % (proto, name), dt, ln, proto=proto, base=base)
-        elif base == 0 and self.family in ("bridge", "netdev") and (off, ln) in LL_ETHER:
+                sel = Sel("payload", "%s %s" % (HEADER_NAME.get(proto, proto), name), dt, ln, proto=proto, base=base)
+        elif base == 0 and (self._use_dep("l2") or self.l2 == "ether") and (off, ln) in LL_ETHER:
             name, dt = LL_ETHER[(off, ln)]
             sel = Sel("payload", "ether %s" % name, dt, ln, base=base)
         if sel is None:
@@ -398,17 +433,24 @@ class RuleText:
 
     def x_meta(self, e):
         f = e["f"]
-        if "dreg" not in f:
-            return False
         key = META_KEYS.get(f["key"], "key%d" % f["key"])
         text = key if key in META_UNQUALIFIED else "meta " + key
+        if "dreg" not in f:
+            return self._set_stmt(text, META_TYPE.get(key, "integer"), f.get("sreg"))
         self.regs[f["dreg"]] = Sel("meta", text, META_TYPE.get(key, "integer"), f["len"])
+
+    def _set_stmt(self, text, dtype, sreg):
+        """`meta mark set <src>` / `ct mark set <src>`: the source register holds a constant or a selector."""
+        src = self.regs.get(sreg)
+        if src is None:
+            return False
+        self.stmts.append("%s set %s" % (text, fmt_value(dtype, src.value) if src.kind == "const" else src.text))
 
     def x_ct(self, e):
         f = e["f"]
-        if "dreg" not in f:
-            return False
         key = CT_KEYS.get(f["key"], "key%d" % f["key"])
+        if "dreg" not in f:
+            return self._set_stmt("ct " + key, CT_TYPE.get(key, "integer"), f.get("sreg"))
         direction = {0: "original ", 1: "reply "}.get(f.get("dir"), "") if f.get("dir") is not None and \
             f["key"] in (7, 8, 9, 10, 11, 12, 14, 15, 16, 19, 20, 21, 22, 17) else ""
         self.regs[f["dreg"]] = Sel("ct", "ct %s%s" % (direction, key), CT_TYPE.get(key, "integer"), f["len"])
@@ -423,6 +465,14 @@ class RuleText:
         ln = f.get("len", src.len)
         self.regs[f["dreg"]] = Sel(src.kind, src.text, src.dtype, src.len, proto=src.proto, base=src.base,
                                    mask=bytes(f["mask"][:ln]), xor=bytes(f["xor"][:ln]))
+
+    def x_byteorder(self, e):
+        """hton/ntoh before a < or > on a host-order key: the selector is unchanged for printing."""
+        f = e["f"]
+        src = self.regs.get(f["sreg"])
+        if src is None:
+            return False
+        self.regs[f["dreg"]] = src
 
     def x_immediate(self, e):
         f = e["f"]
@@ -445,6 +495,9 @@ class RuleText:
         if sel.text in ("meta nfproto",) and op == NFT_CMP_EQ:
             self._dep("l3", {2: "ip", 10: "ip6"}.get(data[0]), "%s %s" % (sel.text, fmt_value(sel.dtype, data)))
             return
+        if sel.text == "meta iiftype" and op == NFT_CMP_EQ:
+            self._dep("l2", fmt_value(sel.dtype, data), "%s %s" % (sel.text, fmt_value(sel.dtype, data)))
+            return
         if sel.text in ("meta l4proto", "ip protocol", "ip6 nexthdr") and op == NFT_CMP_EQ:
             self._dep("l4", PROTOS.get(data[0]), "%s %s" % (sel.text, fmt_value(sel.dtype, data)))
             return
@@ -457,9 +510,13 @@ class RuleText:
 
     def _masked(self, sel, op, data):
         mask, xor = sel.mask, sel.xor
+        if not any(xor) and sel.dtype in BITMASK_TYPES and op in (NFT_CMP_EQ, NFT_CMP_NEQ) and data != mask:
+            # nftables 1.0.9 relational_binop_postprocess(): flag list, negated flag list, or value / mask
+            if not any(data):
+                return "%s %s%s" % (sel.text, "" if op == NFT_CMP_NEQ else "! ", fmt_value(sel.dtype, mask))
+            return "%s %s%s / %s" % (sel.text, "!= " if op == NFT_CMP_NEQ else "", fmt_value(sel.dtype, data),
+                                     fmt_value(sel.dtype, mask))
         if not any(xor):
-            if sel.dtype in ("ct_state", "ct_status", "tcp_flag") and op == NFT_CMP_NEQ and not any(data):
-                return "%s %s" % (sel.text, fmt_value(sel.dtype, mask))
             plen = _prefix_len(mask)
             if plen is not None and op in (NFT_CMP_EQ, NFT_CMP_NEQ):
                 return "%s %s%s/%d" % (sel.text, CMP_OPS[op], fmt_value(sel.dtype, data), plen)
@@ -477,10 +534,7 @@ class RuleText:
         if layer in self.deps:
             idx, proto = self.deps.pop(layer)
             self.stmts[idx] = None
-            if layer == "l3":
-                self.l3 = proto
-            else:
-                self.l4 = proto
+            setattr(self, layer, proto)
 
     def x_lookup(self, e):
         f = e["f"]

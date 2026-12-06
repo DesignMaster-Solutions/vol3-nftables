@@ -92,3 +92,10 @@ def test_fixture_replays_every_serial_line():
         ids = nsinodes()
         for name, lines in nft_truth().items():
             assert L.ruleset_lines(by_inode[ids[name]]["tables"]) == lines, name
+
+
+def test_meta_and_ct_set_statements():
+    # text from nftables 1.0.9 for `meta mark set 0x00000007` and `ct mark set meta mark` (sample/guest/ns3.nft)
+    imm = E("immediate", dreg=4, dlen=4, data=b"\x07\x00\x00\x00", code=0)
+    assert text([imm, E("meta", key=3, len=4, sreg=4)]) == "meta mark set 0x00000007"
+    assert text([E("meta", key=3, len=4, dreg=4), E("ct", key=3, len=4, sreg=4)]) == "ct mark set meta mark"

@@ -32,7 +32,7 @@ def mem_lines(inode):
 def test_ruleset_matches_nft_line_by_line():
     ns = nsinodes()
     truth = nft_truth()
-    assert set(truth) == {"ns1", "ns2"}
+    assert set(truth) == {"ns1", "ns2", "ns3"}
     for name, lines in truth.items():
         mem = mem_lines(ns[name])
         assert len(mem) == len(lines), (name, mem)
@@ -51,4 +51,8 @@ def test_sets_lists_every_element_of_the_named_sets():
     want |= {(ns["ns1"], "admin_nets", e) for e in ("10.10.0.0/16", "172.16.5.0/24")}
     want |= {(ns["ns2"], "portmap", e) for e in ("4444 : accept", "31337 : drop")}
     want |= {(ns["ns1"], "__set0", e) for e in ("22", "443")}  # the anonymous set of `tcp dport { 22, 443 }`
+    want |= {(ns["ns3"], "v6nets", e) for e in ("2001:db8::/32", "fe80::1")}
+    want |= {(ns["ns3"], "ranges", e) for e in ("1000-2000", "3000")}
+    want |= {(ns["ns3"], "macs", e) for e in ("02:00:00:00:00:01", "02:00:00:00:00:02")}
+    want |= {(ns["ns3"], "marks", e) for e in ("10.0.0.1 : 0x00000001", "10.0.0.2 : 0x00000010")}
     assert got == want

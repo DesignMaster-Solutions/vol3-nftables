@@ -269,6 +269,9 @@ class Reader:
         f["xor"] = self.nft_data(p + self.off("nft_bitwise", "xor"), f["len"])
         return f
 
+    def e_byteorder(self, p, opsname):
+        return self.fields("nft_byteorder", p, "sreg", "dreg", "op", "len", "size")
+
     def e_meta(self, p, opsname):
         f = self.fields("nft_meta", p, "key", "len")
         reg = self.read(p + self.off("nft_meta", "len") + 1, 1)[0]  # union { dreg; sreg; } after len
