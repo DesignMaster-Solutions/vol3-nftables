@@ -25,7 +25,7 @@ def test_byte_aligned_prefix_loads_only_the_prefix_bytes():
 
 
 def test_unknown_payload_stays_raw_offset_notation():
-    assert text([payload(1, 13, 1), cmp(b"\x05")]) == "@nh,104,8 5"
+    assert text([payload(1, 13, 1), cmp(b"\x05")]) == "@nh,104,8 0x5"  # nft 1.0.9 output
 
 
 def test_full_address_is_not_a_prefix():
@@ -106,3 +106,60 @@ def test_prio_reach_is_ten():
     assert L.prio_text(10, "ip", "input") == "filter + 10"
     assert L.prio_text(-10, "ip", "input") == "filter - 10"
     assert L.prio_text(11, "ip", "input") == "11"
+
+
+FMT_CASES = [  # (dtype, field bytes, text) as nft 1.0.9 prints them
+    ("ipv4_addr", b"\xc0\x00\x02\x01", "192.0.2.1"),
+    ("ipv6_addr", bytes.fromhex("20010db8000000000000000000000001"), "2001:db8::1"),
+    ("inet_service", b"\x01\xbb", "443"),
+    ("mark", b"\x2a\x00\x00\x00", "0x0000002a"),
+    ("ct_state", b"\x06\x00\x00\x00", "established,related"),
+    ("ct_status", b"\x10\x00\x00\x00", "snat"),
+    ("ether_addr", bytes.fromhex("02aabbccddee"), "02:aa:bb:cc:dd:ee"),
+    ("ether_type", b"\x86\xdd", "ip6"),
+    ("ether_type", b"\x81\x00", "8021q"),
+    ("ether_type", b"\x88\xcc", "0x88cc"),
+    ("uid", b"\xe8\x03\x00\x00", "1000"),
+    ("gid", b"\x64\x00\x00\x00", "100"),
+    ("iface_index", b"\x02\x00\x00\x00", "2"),
+    ("iface_type", b"\x04\x03", "loopback"),
+    ("arp_op", b"\x00\x02", "reply"),
+]
+
+
+def test_fmt_value_reads_only_the_field_bytes_of_a_16_byte_register():
+    # registers are 16-byte nft_data: bytes after the field are garbage from earlier expressions
+    for dtype, b, want in FMT_CASES:
+        assert L.fmt_value(dtype, b) == want, dtype
+        assert L.fmt_value(dtype, b + b"\xee" * (16 - len(b))) == want, dtype
+
+
+def test_symbols_outside_nft_tables_print_as_numbers():
+    for dtype in ("icmp_type", "icmpv6_type", "pkt_type", "ct_dir", "inet_proto", "nf_proto"):
+        assert L.fmt_value(dtype, b"\x63") == "99", dtype
+    assert L.fmt_value("arp_op", b"\x00\x63") == "99"
+    assert L.fmt_value("nf_proto", b"\x0a") == "ipv6"
+
+
+def test_integer_field_uses_its_exact_length():
+    # payload integer fields arrive cut to the field length (ip ttl, udp length): decimal, as in the serial
+    assert L.fmt_value("integer", b"\x00\x00\x00\x00\x00\x00\x01\x00") == "256"
+
+
+def test_unknown_datatype_prints_hex():
+    assert L.fmt_value("type42", b"\x01\x02\x03") == "0x010203"
+
+
+def test_payload_without_l2_dependency_stays_offset_notation():
+    # ether saddr is only named in bridge/netdev or after `meta iiftype ether`
+    assert text([payload(0, 6, 6), cmp(bytes.fromhex("020000000001"))], "ip") == "@ll,48,48 0x20000000001"
+
+
+def test_transport_payload_without_l4_dependency_uses_th():
+    assert text([payload(2, 2, 2), cmp(b"\x00\x35")], "inet") == "th dport 53"
+    assert text([payload(2, 4, 1), cmp(b"\x07")], "inet") == "@th,32,8 0x7"
+
+
+def test_unknown_payload_base_and_payload_set_stay_visible():
+    assert text([payload(7, 0, 1), cmp(b"\x01")]) == "@b7,0,8 0x1"
+    assert text([E("payload", base=1, offset=8, len=1, sreg=4, raw=b"\x01")]) == "[payload 01]"

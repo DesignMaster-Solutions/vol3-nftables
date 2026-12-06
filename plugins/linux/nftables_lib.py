@@ -195,6 +195,8 @@ def fmt_value(dtype, b):
         return {0x0800: "ip", 0x86dd: "ip6", 0x0806: "arp", 0x8100: "8021q"}.get(et, "0x%04x" % et)
     if dtype in ("uid", "gid", "iface_index"):
         return str(_int_le(b[:4]))
+    if dtype == "raw_payload":  # nft 1.0.9: `@nh,104,8 0x5`, hex without leading zeros
+        return "0x%x" % _int_be(b)
     if dtype == "integer" and len(b) in (1, 2, 4, 8):
         return str(_int_be(b))  # payload fields are network order
     return "0x" + bytes(b).hex()
@@ -352,9 +354,9 @@ def map_data_text(s, e):
 class Sel:
     """What a register holds: a selector (payload/meta/ct field) or a constant."""
 
-    def __init__(self, kind, text, dtype, length, proto=None, base=None, value=None, mask=None, xor=None):
+    def __init__(self, kind, text, dtype, length, value=None, mask=None, xor=None):
         self.kind, self.text, self.dtype, self.len = kind, text, dtype, length
-        self.proto, self.base, self.value, self.mask, self.xor = proto, base, value, mask, xor
+        self.value, self.mask, self.xor = value, mask, xor
 
 
 def _udata_comment(udata, ctype=0):
@@ -407,12 +409,12 @@ class RuleText:
             table = {"ip": NH_IP, "ip6": NH_IP6, "arp": NH_ARP}.get(l3)
             if table and (off, ln) in table:
                 name, dt = table[(off, ln)]
-                sel = Sel("payload", "%s %s" % (l3, name), dt, ln, proto=l3, base=base)
+                sel = Sel("payload", "%s %s" % (l3, name), dt, ln)
             elif table:
                 # byte-aligned prefix (ip saddr 10.0.0.0/8): nft loads only the prefix bytes of the address
                 for (foff, flen), (name, dt) in table.items():
                     if foff == off and dt.endswith("_addr") and ln < flen:
-                        sel = Sel("payload", "%s %s" % (l3, name), dt, flen, proto=l3, base=base,
+                        sel = Sel("payload", "%s %s" % (l3, name), dt, flen,
                                   mask=b"\xff" * ln + b"\0" * (flen - ln), xor=b"\0" * flen)
         elif base == 2:
             self._use_dep("l4")
@@ -422,13 +424,13 @@ class RuleText:
             table = TH.get(proto, TH["th"])
             if (off, ln) in table:
                 name, dt = table[(off, ln)]
-                sel = Sel("payload", "%s %s" % (HEADER_NAME.get(proto, proto), name), dt, ln, proto=proto, base=base)
+                sel = Sel("payload", "%s %s" % (HEADER_NAME.get(proto, proto), name), dt, ln)
         elif base == 0 and (self._use_dep("l2") or self.l2 == "ether") and (off, ln) in LL_ETHER:
             name, dt = LL_ETHER[(off, ln)]
-            sel = Sel("payload", "ether %s" % name, dt, ln, base=base)
+            sel = Sel("payload", "ether %s" % name, dt, ln)
         if sel is None:
             sel = Sel("payload", "@%s,%d,%d" % (PAYLOAD_BASE.get(base, "b%d" % base), off * 8, ln * 8),
-                      "integer", ln, base=base)
+                      "raw_payload", ln)
         self.regs[f["dreg"]] = sel
 
     def x_meta(self, e):
@@ -463,7 +465,7 @@ class RuleText:
         if src is None or src.kind == "const":
             return False
         ln = f.get("len", src.len)
-        self.regs[f["dreg"]] = Sel(src.kind, src.text, src.dtype, src.len, proto=src.proto, base=src.base,
+        self.regs[f["dreg"]] = Sel(src.kind, src.text, src.dtype, src.len,
                                    mask=bytes(f["mask"][:ln]), xor=bytes(f["xor"][:ln]))
 
     def x_byteorder(self, e):
