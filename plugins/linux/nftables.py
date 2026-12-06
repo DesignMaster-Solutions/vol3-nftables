@@ -219,7 +219,7 @@ class Reader:
         if fn is not None:
             try:
                 d["f"].update(fn(priv, opsname))
-            except (exceptions.InvalidAddressException, AttributeError, KeyError) as e:
+            except (exceptions.InvalidAddressException, AttributeError, KeyError, IndexError) as e:
                 vollog.debug(f"expression {name} at {pos:#x} left raw: {e}")
         return d
         return d
@@ -273,15 +273,17 @@ class Reader:
         return self.fields("nft_byteorder", p, "sreg", "dreg", "op", "size")  # 6.12 dropped len
 
     def e_meta(self, p, opsname):
-        f = self.fields("nft_meta", p, "key", "len")
-        reg = self.read(p + self.off("nft_meta", "len") + 1, 1)[0]  # union { dreg; sreg; } after len
-        f["sreg" if "set" in opsname else "dreg"] = reg
-        return f
+        return self._keyed("nft_meta", p, opsname, "key")
 
     def e_ct(self, p, opsname):
-        f = self.fields("nft_ct", p, "key", "dir", "len")
-        reg = self.read(p + self.off("nft_ct", "len") + 1, 1)[0]
-        f["sreg" if "set" in opsname else "dreg"] = reg
+        return self._keyed("nft_ct", p, opsname, "key", "dir")
+
+    def _keyed(self, type_name, p, opsname, *names):
+        """nft_meta / nft_ct: `len` exists only from 5.13 on; the register is the anonymous union { dreg; sreg; },
+        which Volatility flattens into the struct."""
+        has_len = self.vmlinux.get_type(type_name).has_member("len")
+        f = self.fields(type_name, p, *(names + (("len",) if has_len else ())))
+        f["sreg" if "set" in opsname else "dreg"] = self.read(p + self.off(type_name, "dreg"), 1)[0]
         return f
 
     def e_immediate(self, p, opsname):

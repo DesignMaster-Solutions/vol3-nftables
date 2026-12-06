@@ -439,7 +439,7 @@ class RuleText:
         text = key if key in META_UNQUALIFIED else "meta " + key
         if "dreg" not in f:
             return self._set_stmt(text, META_TYPE.get(key, "integer"), f.get("sreg"))
-        self.regs[f["dreg"]] = Sel("meta", text, META_TYPE.get(key, "integer"), f["len"])
+        self.regs[f["dreg"]] = Sel("meta", text, META_TYPE.get(key, "integer"), f.get("len", 4))  # 5.10 stores no len
 
     def _set_stmt(self, text, dtype, sreg):
         """`meta mark set <src>` / `ct mark set <src>`: the source register holds a constant or a selector."""
@@ -455,7 +455,7 @@ class RuleText:
             return self._set_stmt("ct " + key, CT_TYPE.get(key, "integer"), f.get("sreg"))
         direction = {0: "original ", 1: "reply "}.get(f.get("dir"), "") if f.get("dir") is not None and \
             f["key"] in (7, 8, 9, 10, 11, 12, 14, 15, 16, 19, 20, 21, 22, 17) else ""
-        self.regs[f["dreg"]] = Sel("ct", "ct %s%s" % (direction, key), CT_TYPE.get(key, "integer"), f["len"])
+        self.regs[f["dreg"]] = Sel("ct", "ct %s%s" % (direction, key), CT_TYPE.get(key, "integer"), f.get("len", 4))
 
     def x_bitwise(self, e):
         f = e["f"]

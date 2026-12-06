@@ -125,8 +125,8 @@ import json, sys
 u = json.load(sys.stdin)["user_types"]
 need = ["nft_table", "nft_chain", "nft_base_chain", "nft_rule", "nft_expr", "nft_expr_ops", "nft_expr_type",
         "nft_set", "nft_set_ext", "nft_set_ops", "nft_rbtree_elem", "nft_payload", "nft_cmp_expr", "nft_bitwise",
-        "nft_immediate_expr", "nft_lookup", "nft_meta", "nft_ct", "nft_nat", "nft_log", "nft_limit_priv"]
-miss = [t for t in need if t not in u]
+        "nft_immediate_expr", "nft_lookup", "nft_meta", "nft_ct", "nft_nat", "nft_log"]
+miss = [t for t in need if t not in u] + ([] if "nft_limit_priv" in u or "nft_limit" in u else ["nft_limit(_priv)"])
 print("[inner] ISF nf_tables types:", "missing " + str(miss) if miss else "all present")
 sys.exit(1 if miss else 0)'
 
