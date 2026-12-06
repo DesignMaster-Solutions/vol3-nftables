@@ -1,0 +1,46 @@
+To: contest@volatilityfoundation.org
+Subject: Volatility Plugin Contest 2026 submission: the nftables firewall ruleset from Linux memory for Volatility 3 (vol3-nftables)
+
+Hello,
+
+I am submitting vol3-nftables to the 2026 Volatility Plugin Contest. This is a separate entry from
+my earlier submissions vol3-io-uring, vol3-cbpf, vol3-keyring, vol3-fsnotify, vol3-ipc and
+vol3-ktls; please evaluate its two plugins below as one entry.
+
+nftables is the packet filter of current Linux distributions (and the backend of iptables-nft and
+firewalld). Changing it is a standard intrusion step (MITRE ATT&CK T1562.004): an accept rule, a
+verdict-map backdoor, a NAT redirect, a high-priority chain that drops an EDR's traffic. The
+ruleset lives only in kernel memory, per network namespace, and is gone after a reboot or
+"nft flush ruleset". Volatility 3 lists the netfilter hooks but had no plugin that reads the
+nftables tables, chains, rules or sets.
+
+- linux.nftables.Ruleset: every table, chain, rule and set of every network namespace, printed
+  line by line as "nft -a list ruleset" prints it on the live system (handles, counters,
+  comments, priorities by name), so it can be diffed against a saved configuration or another
+  dump; --no-handles and --netns <inode>
+- linux.nftables.Sets: one row per element of every set and map, anonymous sets included, with
+  the kernel backend (rhash, hash, rbtree, bitmap, pipapo)
+An expression the decoder does not translate is printed raw in its place, never dropped.
+
+Code: https://github.com/DesignMaster-Solutions/vol3-nftables (tag v1.0.0)
+Memory samples and ISFs (Debian 5.10, 6.1 and 6.12), with sha256:
+https://github.com/DesignMaster-Solutions/vol3-nftables/releases/tag/v1.0.0
+How to use: README.md and docs/usage.md (real output on the three samples)
+Write-up: docs/writeup.md
+
+The samples are reproducible (sample/build_sample.sh, Docker + QEMU, a benign guest with three
+network namespaces: a host firewall, what an intruder adds, and decoder coverage). The guest prints
+its own "nft -a list ruleset" before the dump, and the tests require every line of the plugin
+output to equal it, on the three kernels (only counters may have grown). Planted defects in the
+memory reader and mutation testing of the decoder show the tests fail when the plugin is wrong.
+Volatility 3 (tested with 2.28.2) and an ISF with the nf_tables module types are needed.
+
+My Individual Contributor License Agreement is already on file (sent on 2026-11-05 with my
+earlier entries).
+Built with AI coding assistance; I reviewed and tested it.
+Donated under Volatility Foundation, Inc. Individual Contributor Licensing Agreement
+
+Thank you,
+Alan De Bortolo
+Design Master Solutions LLC
+info@designmastersolutions.com
