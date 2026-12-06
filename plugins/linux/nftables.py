@@ -225,7 +225,16 @@ class Reader:
 
     def fields(self, type_name: str, addr: int, *names) -> Dict:
         o = self.obj(type_name, addr)
-        return {n: int(getattr(o, n)) for n in names}
+        out = {}
+        for n in names:
+            try:
+                out[n] = int(getattr(o, n))
+            except TypeError:
+                # enum bitfield whose enum the ISF only has as a size-0 stub (nft_nat.type): read the bits directly
+                off, tmpl = o.vol.members[n]
+                pos, length = tmpl.vol.get("start_bit", 0), tmpl.vol.get("end_bit", 8) - tmpl.vol.get("start_bit", 0)
+                out[n] = (int.from_bytes(self.read(addr + off, 8), "little") >> pos) & ((1 << length) - 1)
+        return out
 
     def nft_data(self, addr: int, n: int = 16) -> bytes:
         return self.read(addr, n)
