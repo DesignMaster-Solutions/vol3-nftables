@@ -81,8 +81,10 @@ def test_isf_without_nf_tables_types_stops_with_a_clear_message(tmp_path):
     out.mkdir(parents=True)
     with lzma.open(out / os.path.basename(src), "wt") as f:
         json.dump(isf, f)
-    r = subprocess.run([VOL, "-q", "-p", PLUGINS, "-s", str(tmp_path / "isf"), "-f", ELF, "linux.nftables.Ruleset"],
-                       capture_output=True, text=True)
+    (tmp_path / "cache").mkdir()  # vol does not create it
+    # own cache: the stripped ISF has the kernel's banner and must not become the one the identifier cache maps it to
+    r = subprocess.run([VOL, "-q", "--cache-path", str(tmp_path / "cache"), "-p", PLUGINS, "-s", str(tmp_path / "isf"),
+                        "-f", ELF, "linux.nftables.Ruleset"], capture_output=True, text=True)
     assert "Traceback" not in r.stderr
     assert "--elf-types" in r.stderr
     assert r.stdout.strip().splitlines()[-1].startswith("NetNS")  # header only
