@@ -3,7 +3,7 @@
 Status: in construction for the 2026 Volatility Plugin Contest. Nothing below is claimed until a test on a real
 memory sample shows it; this README is updated with each commit.
 
-Verified so far (Debian 6.1.0-54-cloud-amd64, `tests/`): `linux.nftables.Ruleset` prints, for both namespaces of
+Verified so far (Debian 6.1.0-54-cloud-amd64, `tests/`): `linux.nftables.Ruleset` prints, for every namespace of
 the sample, the same lines as `nft -a list ruleset` run in the guest before the dump (three namespaces; ns3 covers
 bridge, netdev, arp and ip6 tables, rare meta/ct keys, meta/ct set, log/limit/NAT options and flag masks);
 `linux.nftables.Sets` lists every element of the named and anonymous sets and maps. Kernels 5.10 and 6.12: not tested yet.
