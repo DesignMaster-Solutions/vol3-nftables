@@ -3,20 +3,10 @@
 Comparison rule (README, "How the output is checked"): lines must be equal, except the numbers after
 `counter packets N bytes M`, where memory may be >= the serial (the guest keeps running between printing the
 ruleset and the dump, so counters can only grow)."""
-import re
 
-from conftest import needs_sample, nft_truth, nsinodes, ruleset_rows, sets_rows
+from conftest import needs_sample, nft_truth, nsinodes, ruleset_rows, same_line, sets_rows
 
-COUNTER = re.compile(r"counter packets (\d+) bytes (\d+)")
 pytestmark = needs_sample
-
-
-def same_line(truth, mem):
-    """True if mem is truth with counters equal or larger."""
-    if COUNTER.sub("counter", truth) != COUNTER.sub("counter", mem):
-        return False
-    return all(int(m) >= int(t) for (t, m) in zip(
-        [x for p in COUNTER.findall(truth) for x in p], [x for p in COUNTER.findall(mem) for x in p]))
 
 
 def test_same_line_rule():

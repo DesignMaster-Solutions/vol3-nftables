@@ -6,7 +6,7 @@ KVER="${KVER:-6.1.0-54-cloud-amd64}"
 MEM="${MEM:-512}"
 OUT="nftables-$KVER.elf"
 # nf_tables and the expression modules the guest rulesets use; their DWARF (from the -dbg package) goes into the ISF
-GUEST_MODULES="nf_tables nft_ct nft_nat nft_chain_nat nft_masq nft_redir nft_log nft_limit nf_log_syslog nfnetlink_log bridge nft_meta_bridge"
+GUEST_MODULES="nf_tables nft_ct nft_nat nft_chain_nat nft_masq nft_redir nft_log nft_limit nf_log_syslog nfnetlink_log bridge nft_meta_bridge nft_counter nf_log_ipv4 nf_log_ipv6"
 
 apt_kernel_list() {
   . /etc/os-release

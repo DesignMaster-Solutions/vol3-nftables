@@ -67,3 +67,14 @@ def sets_rows():
     if "sets" not in _cache:
         _cache["sets"] = vol("linux.nftables.Sets")
     return _cache["sets"]
+
+
+COUNTER = re.compile(r"counter packets (\d+) bytes (\d+)")
+
+
+def same_line(truth, mem):
+    """True if mem is truth with counters equal or larger (the guest keeps running until the dump)."""
+    if COUNTER.sub("counter", truth) != COUNTER.sub("counter", mem):
+        return False
+    return all(int(m) >= int(t) for (t, m) in zip(
+        [x for p in COUNTER.findall(truth) for x in p], [x for p in COUNTER.findall(mem) for x in p]))

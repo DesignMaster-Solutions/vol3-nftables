@@ -80,18 +80,17 @@ def _unplain(o):
 
 
 def test_fixture_replays_every_serial_line():
-    """What the Reader read from the 6.1 sample (tests/fixtures/, written by tests/fixture_plugins) decodes to the
-    exact lines the guest's `nft -a list ruleset` printed: every expression of the sample, without the image."""
+    """What the Reader read from the KVER sample (tests/fixtures/, written by tests/fixture_plugins) decodes to the
+    lines the guest's `nft -a list ruleset` printed: every expression of the sample, without the image."""
     import json
     import os
-    from conftest import ROOT, nft_truth, nsinodes
-    fx = os.path.join(ROOT, "tests", "fixtures", "6.1.0-54-cloud-amd64.json")
+    from conftest import KVER, ROOT, nft_truth, nsinodes, same_line
+    fx = os.path.join(ROOT, "tests", "fixtures", KVER + ".json")
     by_inode = {ns["netns"]: _unplain(ns) for ns in json.load(open(fx))}
-    serial = os.path.join(ROOT, "sample", "expected", "serial-6.1.0-54-cloud-amd64.log")
-    if os.path.exists(serial):
-        ids = nsinodes()
-        for name, lines in nft_truth().items():
-            assert L.ruleset_lines(by_inode[ids[name]]["tables"]) == lines, name
+    ids = nsinodes()
+    for name, lines in nft_truth().items():
+        mem = L.ruleset_lines(by_inode[ids[name]]["tables"])
+        assert len(mem) == len(lines) and all(map(same_line, lines, mem)), name
 
 
 def test_meta_and_ct_set_statements():

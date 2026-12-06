@@ -270,7 +270,7 @@ class Reader:
         return f
 
     def e_byteorder(self, p, opsname):
-        return self.fields("nft_byteorder", p, "sreg", "dreg", "op", "len", "size")
+        return self.fields("nft_byteorder", p, "sreg", "dreg", "op", "size")  # 6.12 dropped len
 
     def e_meta(self, p, opsname):
         f = self.fields("nft_meta", p, "key", "len")

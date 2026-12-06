@@ -7,7 +7,7 @@ mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev 2>/dev/null
 exec > /dev/console 2>&1
 echo "GUEST_BOOTED $(uname -r)"
-for m in nf_tables nft_ct nft_nat nft_chain_nat nft_masq nft_redir nft_log nft_limit nf_log_syslog nfnetlink_log bridge nft_meta_bridge; do
+for m in nf_tables nft_ct nft_nat nft_chain_nat nft_masq nft_redir nft_log nft_limit nf_log_syslog nfnetlink_log bridge nft_meta_bridge nft_counter nf_log_ipv4 nf_log_ipv6; do
   modprobe $m 2>/dev/null || echo "TRUTH nomodule $m"
 done
 echo "TRUTH modules $(cut -d' ' -f1 /proc/modules | sort | tr '\n' ' ')"
