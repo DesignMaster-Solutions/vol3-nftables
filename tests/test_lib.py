@@ -1,0 +1,42 @@
+"""Pure decoding tests: expression lists as the reader builds them -> the text `nft` prints."""
+import nftables_lib as L
+
+
+def E(name, **f):
+    return {"name": name, "ops": "", "f": {"raw": b"", **f}}
+
+
+def text(exprs, family="ip"):
+    return L.rule_text({"exprs": exprs}, family, {})
+
+
+def payload(base, off, ln, dreg=4):
+    return E("payload", base=base, offset=off, len=ln, dreg=dreg)
+
+
+def cmp(data, op=L.NFT_CMP_EQ, sreg=4):
+    return E("cmp", sreg=sreg, len=len(data), op=op, data=data)
+
+
+def test_byte_aligned_prefix_loads_only_the_prefix_bytes():
+    # `ip saddr 10.0.0.0/8`: nft loads 1 byte of saddr and compares it, no bitwise
+    assert text([payload(1, 12, 1), cmp(b"\x0a")]) == "ip saddr 10.0.0.0/8"
+    assert text([payload(1, 12, 2), cmp(b"\x0a\x01")]) == "ip saddr 10.1.0.0/16"
+
+
+def test_unknown_payload_stays_raw_offset_notation():
+    assert text([payload(1, 13, 1), cmp(b"\x05")]) == "@nh,104,8 5"
+
+
+def test_full_address_is_not_a_prefix():
+    assert text([payload(1, 16, 4), cmp(b"\xc0\x00\x02\x32")]) == "ip daddr 192.0.2.50"
+
+
+def test_undecodable_expression_is_kept_raw_never_dropped():
+    out = text([E("frobnicate", raw=b"\x01\x02")])
+    assert out == "[frobnicate 0102]"
+
+
+def test_short_ifname_compare_is_a_wildcard():
+    meta = E("meta", key=6, len=16, dreg=4)  # NFT_META_IIFNAME
+    assert text([meta, cmp(b"eth")]) == 'iifname "eth*"'

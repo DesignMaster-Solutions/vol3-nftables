@@ -375,6 +375,12 @@ class RuleText:
             if table and (off, ln) in table:
                 name, dt = table[(off, ln)]
                 sel = Sel("payload", "%s %s" % (l3, name), dt, ln, proto=l3, base=base)
+            elif table:
+                # byte-aligned prefix (ip saddr 10.0.0.0/8): nft loads only the prefix bytes of the address
+                for (foff, flen), (name, dt) in table.items():
+                    if foff == off and dt.endswith("_addr") and ln < flen:
+                        sel = Sel("payload", "%s %s" % (l3, name), dt, flen, proto=l3, base=base,
+                                  mask=b"\xff" * ln + b"\0" * (flen - ln), xor=b"\0" * flen)
         elif base == 2:
             self._use_dep("l4")
             proto = self.l4 or "th"
@@ -433,6 +439,7 @@ class RuleText:
             return False
         op, data = f["op"], bytes(f["data"][:f["len"]])
         if sel.mask is not None:
+            data += b"\0" * (sel.len - len(data))  # a prefix load compares fewer bytes than the field
             self.stmts.append(self._masked(sel, op, data))
             return
         if sel.text in ("meta nfproto",) and op == NFT_CMP_EQ:

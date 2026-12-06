@@ -3,6 +3,17 @@
 Status: in construction for the 2026 Volatility Plugin Contest. Nothing below is claimed until a test on a real
 memory sample shows it; this README is updated with each commit.
 
+Verified so far (Debian 6.1.0-54-cloud-amd64, `tests/`): `linux.nftables.Ruleset` prints, for both namespaces of
+the sample, the same lines as `nft -a list ruleset` run in the guest before the dump; `linux.nftables.Sets` lists
+every element of the named and anonymous sets and maps. Kernels 5.10 and 6.12: not tested yet.
+
+## How the output is checked
+
+`tests/test_plugins.py` compares each line of the plugin with the line the guest printed (`TRUTH nft` lines of
+`sample/expected/serial-*.log`). Lines must be equal, except the numbers after `counter packets N bytes M`: memory
+may be greater than or equal to the serial, because the guest keeps running between printing the ruleset and the
+dump and counters only grow.
+
 ## Scope
 
 nftables is the packet filter of current Linux distributions (Debian 10+, RHEL 8+, firewalld's default backend).

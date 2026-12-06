@@ -56,7 +56,7 @@ class Reader:
             if name == "nf_tables" or name.startswith("nft_"):
                 for sname, addr in m.get_symbols_names_and_addresses(max_symbols=1 << 20):
                     self.syms.setdefault(sname, addr)
-                    self.names.setdefault(addr, sname)
+                    self.names.setdefault(addr & self.layer.address_mask, sname)  # kallsyms gives 48-bit addresses
         if "nf_tables" not in self.loaded:
             raise Unsupported("nf_tables is not in the module list: no nftables ruleset was ever loaded in this "
                               "kernel (or the module was unloaded); modules loaded: %d" % len(self.loaded))
@@ -212,7 +212,7 @@ class Reader:
         ops = self.obj("nft_expr_ops", ops_addr)
         etype = int(ops.type)
         name = self.cstr(int(self.obj("nft_expr_type", etype).name), 32) if etype else "?"
-        opsname = self.names.get(ops_addr, "")
+        opsname = self.names.get(ops_addr & self.layer.address_mask, "")
         priv = pos + self.off("nft_expr", "data")
         d = {"name": name, "ops": opsname, "f": {"raw": self.read(priv, size - (priv - pos))}}
         fn = getattr(self, "e_" + name, None)
@@ -221,6 +221,7 @@ class Reader:
                 d["f"].update(fn(priv, opsname))
             except (exceptions.InvalidAddressException, AttributeError, KeyError) as e:
                 vollog.debug(f"expression {name} at {pos:#x} left raw: {e}")
+        return d
         return d
 
     def fields(self, type_name: str, addr: int, *names) -> Dict:
@@ -346,7 +347,7 @@ class Reader:
         s = self.obj("nft_set", addr)
         if not self.active(int(s.genmask), gencursor):
             return None
-        ops = int(s.ops)
+        ops = int(s.ops) & self.layer.address_mask
         backend = BACKENDS.get(self.names.get(ops, ""), self.names.get(ops, "unknown"))
         d = {"addr": addr, "name": self.cstr(int(s.name)), "handle": int(s.handle), "flags": int(s.flags),
              "ktype": int(s.ktype), "dtype": int(s.dtype), "klen": int(s.klen), "dlen": int(s.dlen),
