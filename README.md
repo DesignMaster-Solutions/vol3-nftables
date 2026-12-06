@@ -1,41 +1,95 @@
 # vol3-nftables: the nftables ruleset from Linux memory (Volatility 3)
 
-Status: in construction for the 2026 Volatility Plugin Contest. Nothing below is claimed until a test on a real
-memory sample shows it; this README is updated with each commit.
+Two Volatility 3 plugins that read the nftables firewall out of a Linux memory image: every table, chain, rule and
+set of every network namespace, printed the way `nft -a list ruleset` prints it on the live system, so the result
+can be diffed against the expected configuration or another dump. Firewall tampering (MITRE ATT&CK T1562.004:
+opening a port, a verdict-map backdoor, a NAT redirect, a high-priority chain that silently drops an EDR's traffic)
+lives only in kernel memory and disappears with a reboot or `nft flush ruleset`; the image keeps it.
 
-Verified so far (Debian 6.1.0-54-cloud-amd64, `tests/`): `linux.nftables.Ruleset` prints, for every namespace of
-the sample, the same lines as `nft -a list ruleset` run in the guest before the dump (three namespaces; ns3 covers
-bridge, netdev, arp and ip6 tables, rare meta/ct keys, meta/ct set, log/limit/NAT options and flag masks);
-`linux.nftables.Sets` lists every element of the named and anonymous sets and maps. The same holds on Debian 6.12.115+deb13.1-cloud-amd64 and Debian 11 5.10.0-32-cloud-amd64
-(`KVER=<kernel> NFT_WORK=sample/work-<6.12|5.10> pytest tests`).
+Entry to the 2026 Volatility Plugin Contest, separate from our vol3-io-uring, vol3-cbpf, vol3-keyring,
+vol3-fsnotify, vol3-ipc and vol3-ktls entries.
 
-## How the output is checked
+| Plugin | What it shows |
+|---|---|
+| `linux.nftables.Ruleset` | One row per line of `nft -a list ruleset`, per network namespace: tables, sets and maps with their elements, chains with type, hook, device, priority (by name, as `nft` prints it) and policy, and every rule with its handle, counters and comment. `--no-handles` prints like `nft list ruleset`; `--netns <inode>` keeps some namespaces. |
+| `linux.nftables.Sets` | One row per element of every set and map, anonymous sets included (`{ 22, 443 }` in a rule): namespace, family, table, set, kind (set/map), kernel backend (rhash, hash, rbtree, bitmap, pipapo), type and the element as `nft` prints it (`10.10.0.0/16`, `1000-2000`, `4444 : accept`). An empty set gets one `(empty)` row. |
 
-`tests/test_plugins.py` compares each line of the plugin with the line the guest printed (`TRUTH nft` lines of
-`sample/expected/serial-*.log`). Lines must be equal, except the numbers after `counter packets N bytes M`: memory
-may be greater than or equal to the serial, because the guest keeps running between printing the ruleset and the
-dump and counters only grow.
+An expression the decoder does not know is printed raw in its place, as `[name hex-bytes]`; it is never dropped.
 
-## Scope
+## Forensic applications
 
-nftables is the packet filter of current Linux distributions (Debian 10+, RHEL 8+, firewalld's default backend).
-An intruder who opens a port, adds a NAT redirect, or drops the traffic of an EDR agent changes the ruleset in the
-kernel, and can flush it again before anyone runs `nft list ruleset`. The rules live in the kernel per network
-namespace (`net->nft.tables` -> `nft_table` -> `nft_chain` -> `nft_rule` -> `nft_expr`, plus sets and objects).
-Volatility 3's `linux.netfilter` lists the hook functions registered on each hook; no Volatility 3 plugin reads the
-nftables tables, chains, rules or sets.
+| What the plugins recover | Why it matters |
+|---|---|
+| The whole ruleset of every network namespace | Containers and intruders use namespaces nobody lists on the live host; each row carries the namespace inode as in `/proc/<pid>/ns/net`. |
+| Rules, chains and NAT added after the last saved configuration | Diff against `/etc/nftables.conf` or a baseline dump: the format is the one of `nft`, line for line. |
+| Verdict maps and sets | Backdoor switches (`tcp dport vmap @portmap`) and block/allow lists, element by element. |
+| Chain priorities and policies | A `priority -200` output chain with `drop` runs before everything else; a policy changed to `accept` opens the host. |
+| Rule comments | Intruders label their rules to look routine ("telemetry cache"); the comment is in kernel memory too. |
+| Counters | Which rules actually matched traffic, and how much. |
 
-Planned plugins:
+## Install and run
 
-- `linux.nftables.Ruleset`: every table, chain (hook, priority, policy), rule (handle, expressions) and set per
-  network namespace, printed in the format of `nft list ruleset` so it can be diffed against the live output or a
-  saved configuration.
-- `linux.nftables.Sets`: set and map elements (addresses, ports, verdicts), the place where block and allow lists
-  usually live.
-- Expressions the printer cannot decode are shown raw (name and bytes), never dropped.
+Requires Volatility 3 (tested with 2.28.2) and an ISF that includes the nf_tables module types (next section). Use
+the plugin directory with `-p`:
 
-Validation is against ground truth printed by a benign guest before the dump (`nft list ruleset` and
-`nft -a list ruleset` in two network namespaces). Kernels: Debian 5.10, 6.1, 6.12 as in the sibling repos.
+```
+git clone https://github.com/DesignMaster-Solutions/vol3-nftables
+vol -p vol3-nftables/plugins -s <isf dir> -f memory.elf linux.nftables.Ruleset
+vol -p vol3-nftables/plugins -s <isf dir> -f memory.elf linux.nftables.Ruleset --netns 4026532172 --no-handles
+vol -p vol3-nftables/plugins -s <isf dir> -f memory.elf -r json linux.nftables.Sets
+```
+
+Or copy `plugins/linux/nftables.py` and `nftables_lib.py` into `volatility3/framework/plugins/linux/`. Real output
+on the samples is in [docs/usage.md](docs/usage.md); how it works and what it does not do is in
+[docs/writeup.md](docs/writeup.md).
+
+## Building the ISF
+
+nf_tables is a module on Debian and most distributions, so its types (`nft_table`, `nft_rule`, `nft_expr_ops`,
+`nft_set_ext`...) are not in the vmlinux DWARF. Build the ISF with the module types added:
+
+```
+dwarf2json linux --elf vmlinux --system-map System.map \
+  --elf-types nf_tables.ko --elf-types nft_ct.ko --elf-types nft_nat.ko ... > <kernel>.json
+```
+
+with `nf_tables.ko` and the `nft_*.ko` of the kernel's debug package (`usr/lib/debug/lib/modules/<kernel>/kernel/
+net/netfilter/` in Debian's `linux-image-*-dbg`). `sample/builder/inner.sh` does exactly that. Without these types
+the plugins print no rows and say why; they do not guess offsets.
+
+## Validation
+
+`sample/` builds a benign guest (Alpine userland, nftables 1.0.9, QEMU) on three Debian kernels, 5.10.0-32,
+6.1.0-54 and 6.12.115, with three network namespaces each: a host firewall, what an intruder adds, and a namespace
+that covers the rest of the decoder (bridge, netdev, arp, ip6, rare meta/ct keys, meta/ct set, log/limit/NAT options,
+flag masks, constant and dynamic sets). Before the dump the guest prints `nft -a list ruleset` of each namespace (see
+[sample/README.md](sample/README.md)). The tests compare the plugins with that:
+
+- `tests/test_plugins.py`: every line of `Ruleset` equals the guest's line, in order, for every namespace, with and
+  without handles; the only tolerance is that a counter in memory may be greater than or equal to the one printed
+  (the guest keeps running until the dump). `Sets` lists every element of every set and map; `--netns`; an ISF
+  without the nf_tables types gives a message and no traceback.
+- `tests/test_lib.py`: the same rules from what the reader read (JSON fixtures per kernel, no memory image needed),
+  plus the decoder's corner cases, each checked against nftables 1.0.9 (its source or its output in the guest
+  image).
+- `tests/sabotage.py` breaks the memory reader one defect at a time and checks that a test fails;
+  `tests/run_mutmut.sh` runs mutation testing on the decoder. Results are in [docs/writeup.md](docs/writeup.md).
+
+```
+sample/fetch.sh                      # release samples into sample/work*, sha256 checked
+.venv/bin/pytest tests               # 6.1
+KVER=6.12.115+deb13.1-cloud-amd64 NFT_WORK=$PWD/sample/work-6.12 .venv/bin/pytest tests
+KVER=5.10.0-32-cloud-amd64 NFT_WORK=$PWD/sample/work-5.10 .venv/bin/pytest tests
+```
+
+## Troubleshooting
+
+- *"the ISF has no nft_table"*: rebuild the ISF with `--elf-types` (above).
+- *"nf_tables is not in the module list"*: no nftables ruleset was ever loaded in that kernel, or the module was
+  unloaded. Nothing to read.
+- *A rule shows `[name hex]`*: an expression the decoder does not translate (reject, quota, fib, socket...). Its
+  position in the rule is right; the bytes are the expression's private data.
+- *Unsatisfied symbol table requirement*: the ISF does not match the kernel.
 
 ## License
 

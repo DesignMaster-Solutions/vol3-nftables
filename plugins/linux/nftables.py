@@ -46,7 +46,7 @@ class Reader:
         if not self.vmlinux.has_type("nft_table"):
             raise Unsupported("the ISF has no nft_table: nf_tables is a module on most distributions and its types "
                               "are not in the vmlinux DWARF; rebuild the ISF with dwarf2json --elf-types "
-                              "<nf_tables.ko from the -dbg package> (README, 'Building the ISF')")
+                              "<nf_tables.ko from the -dbg package> (sample/README.md, 'Using the plugins on another dump')")
         self.syms: Dict[str, int] = {}
         self.names: Dict[int, str] = {}
         self.loaded: List[str] = []
