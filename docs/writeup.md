@@ -77,9 +77,20 @@ the plugin output with those lines, one by one: they must be equal, except the n
 `counter packets N bytes M`, where memory may be greater than or equal to the serial (the guest keeps running
 between printing and the dump, and counters only grow). All lines of all namespaces match on the three kernels.
 
-The tests themselves are checked: each new test was seen failing before the fix it covers; `tests/sabotage.py`
-breaks the memory reader in fixed ways and checks that the tests notice; `tests/run_mutmut.sh` runs mutmut on the
-decoder.
+The tests themselves are checked: each new test was seen failing before the fix it covers.
+
+- `tests/sabotage.py` plants 15 defects in the memory reader, one at a time, and runs the plugin tests. A
+  sabotage either makes a test fail (caught) or leaves the output of every plugin mode byte-identical on that sample
+  (equivalent there). Caught: 9 of 9 non-equivalent on 6.1 and on 5.10, 8 of 8 on 6.12 (on 6.12 comparing list heads without
+  the address mask does not change the output). Equivalent on all three samples: the
+  generation-mask checks (no transaction was pending at dump time), per-CPU counter summing (the guest has one CPU),
+  the interval end key (the rbtree backend stores ends as separate elements), the lookup inversion (no `!= @set`
+  rule) and reading one byte less of the rule comment (only its terminating NUL is lost).
+- `tests/run_mutmut.sh` runs mutmut 3 on the whole decoder (`nftables_lib.py`) against `tests/test_lib.py`: 1934
+  mutants killed, 639 survived, 11 timeouts. The survivors in the functions whose result is the printed text
+  (`fmt_value`, payload decoding, set declaration lines) were reviewed: what is left are equivalent mutants (an
+  internal kind label never printed, a `<=` that cannot differ for the field sizes nft uses) or branches no sample
+  reaches (expression and key types the three rulesets do not use).
 
 ## Limits
 
