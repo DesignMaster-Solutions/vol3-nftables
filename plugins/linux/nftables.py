@@ -90,12 +90,18 @@ class Reader:
     def list_entries(self, head_addr: int, type_name: str, member: str) -> Iterator[int]:
         """Addresses of the structs on a list_head (container_of each node)."""
         off = self.off(type_name, member)
+        mask = self.layer.address_mask
+        head = head_addr & mask  # symbol addresses and pointers read from memory can differ above bit 47
         node = self.u64(head_addr)
-        n = 0
-        while node and node != head_addr and n < MAX_ITEMS:
+        seen = set()
+        while node and node & mask != head:
+            if node & mask in seen or len(seen) >= MAX_ITEMS:
+                vollog.warning(f"list {type_name}.{member} at {head_addr:#x}: stopped after {len(seen)} nodes "
+                               f"(node {node:#x}, head {head_addr:#x}, mask {mask:#x})")
+                return
+            seen.add(node & mask)
             yield node - off
             node = self.u64(node)
-            n += 1
 
     def _cpu_offsets(self) -> List[int]:
         if not self.vmlinux.has_symbol("__per_cpu_offset"):
@@ -124,7 +130,7 @@ class Reader:
                     try:
                         tables.append(self.table(t, gencursor))
                     except exceptions.InvalidAddressException as e:
-                        vollog.warning(f"netns {inum}: table at {t:#x} unreadable: {e}")
+                        vollog.warning(f"netns {inum}: table at {t:#x} unreadable: {e!r}")
             yield {"netns": inum, "net": net, "tables": [t for t in tables if t is not None]}
 
     def active(self, genmask: int, gencursor: int) -> bool:
