@@ -49,3 +49,23 @@ def test_prio_offsets():
     assert L.prio_text(-5, "inet", "input") == "filter - 5"
     assert L.prio_text(25, "ip", "input") == "25"
     assert L.prio_text(-100, "ip", "input") == "-100"  # dstnat only names prerouting/output
+
+
+def test_prio_reach_is_inclusive_10():
+    # nftables 1.0.9 src/rule.c prio2str(): `const int reach = 10; if (abs(prio - std_prio) <= reach)`
+    assert L.prio_text(10, "ip", "input") == "filter + 10"
+    assert L.prio_text(-10, "ip", "input") == "filter - 10"
+    assert L.prio_text(11, "ip", "input") == "11"
+
+
+def test_prio_names_follow_std_prio_family_hook_compat():
+    # bridge: dstnat only on prerouting, out only on output, srcnat only on postrouting, filter anywhere
+    assert L.prio_text(-300, "bridge", "prerouting") == "dstnat"
+    assert L.prio_text(-300, "bridge", "input") == "-300"
+    assert L.prio_text(100, "bridge", "output") == "out"
+    assert L.prio_text(100, "bridge", "forward") == "100"
+    assert L.prio_text(300, "bridge", "input") == "300"
+    assert L.prio_text(-200, "bridge", "forward") == "filter"
+    # arp: only filter has a name
+    assert L.prio_text(0, "arp", "input") == "filter"
+    assert L.prio_text(-150, "arp", "input") == "-150"
