@@ -40,3 +40,12 @@ def test_undecodable_expression_is_kept_raw_never_dropped():
 def test_short_ifname_compare_is_a_wildcard():
     meta = E("meta", key=6, len=16, dreg=4)  # NFT_META_IIFNAME
     assert text([meta, cmp(b"eth")]) == 'iifname "eth*"'
+
+
+def test_prio_offsets():
+    # the 6.1 sample only has standard priorities, so a swapped sign survived (Impressora R1002 mutant)
+    assert L.prio_text(5, "ip", "input") == "filter + 5"
+    assert L.prio_text(-145, "ip", "forward") == "mangle + 5"
+    assert L.prio_text(-5, "inet", "input") == "filter - 5"
+    assert L.prio_text(25, "ip", "input") == "25"
+    assert L.prio_text(-100, "ip", "input") == "-100"  # dstnat only names prerouting/output
