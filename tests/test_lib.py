@@ -99,3 +99,10 @@ def test_meta_and_ct_set_statements():
     imm = E("immediate", dreg=4, dlen=4, data=b"\x07\x00\x00\x00", code=0)
     assert text([imm, E("meta", key=3, len=4, sreg=4)]) == "meta mark set 0x00000007"
     assert text([E("meta", key=3, len=4, dreg=4), E("ct", key=3, len=4, sreg=4)]) == "ct mark set meta mark"
+
+
+def test_prio_reach_is_ten():
+    # nftables src/rule.c prio2str (e4fe22e, 3 Dec 2026): llabs(offset) <= reach, reach = 10
+    assert L.prio_text(10, "ip", "input") == "filter + 10"
+    assert L.prio_text(-10, "ip", "input") == "filter - 10"
+    assert L.prio_text(11, "ip", "input") == "11"
