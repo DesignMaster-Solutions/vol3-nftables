@@ -69,3 +69,26 @@ def test_prio_names_follow_std_prio_family_hook_compat():
     # arp: only filter has a name
     assert L.prio_text(0, "arp", "input") == "filter"
     assert L.prio_text(-150, "arp", "input") == "-150"
+
+
+def _unplain(o):
+    if isinstance(o, dict):
+        return bytes.fromhex(o["__bytes__"]) if set(o) == {"__bytes__"} else {k: _unplain(v) for k, v in o.items()}
+    if isinstance(o, list):
+        return [_unplain(v) for v in o]
+    return o
+
+
+def test_fixture_replays_every_serial_line():
+    """What the Reader read from the 6.1 sample (tests/fixtures/, written by tests/fixture_plugins) decodes to the
+    exact lines the guest's `nft -a list ruleset` printed: every expression of the sample, without the image."""
+    import json
+    import os
+    from conftest import ROOT, nft_truth, nsinodes
+    fx = os.path.join(ROOT, "tests", "fixtures", "6.1.0-54-cloud-amd64.json")
+    by_inode = {ns["netns"]: _unplain(ns) for ns in json.load(open(fx))}
+    serial = os.path.join(ROOT, "sample", "expected", "serial-6.1.0-54-cloud-amd64.log")
+    if os.path.exists(serial):
+        ids = nsinodes()
+        for name, lines in nft_truth().items():
+            assert L.ruleset_lines(by_inode[ids[name]]["tables"]) == lines, name

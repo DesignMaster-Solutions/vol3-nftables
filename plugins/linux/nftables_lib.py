@@ -630,7 +630,8 @@ BRIDGE_PRIOS = [(-300, "dstnat"), (-200, "filter"), (100, "out"), (300, "srcnat"
 def _prio_compat(prio, family, hook):
     """nftables 1.0.9 src/rule.c std_prio_family_hook_compat()."""
     if family == "bridge":
-        return {-300: hook == "prerouting", -200: True, 100: hook == "output", 300: hook == "postrouting"}.get(prio, False)
+        return {-300: hook == "prerouting", -200: True, 100: hook == "output",
+                300: hook == "postrouting"}.get(prio, False)
     if family in ("netdev", "arp"):
         return prio == 0
     if family not in ("inet", "ip", "ip6"):

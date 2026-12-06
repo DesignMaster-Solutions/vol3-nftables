@@ -1,0 +1,2239 @@
+[
+ {
+  "net": 18446744072558250432,
+  "netns": 4026531840,
+  "tables": []
+ },
+ {
+  "net": 18446614905174835712,
+  "netns": 4026532118,
+  "tables": [
+   {
+    "addr": 18446614905251892224,
+    "chains": [
+     {
+      "addr": 18446614905232558672,
+      "base": {
+       "dev": null,
+       "hook": 1,
+       "policy": 0,
+       "prio": 0,
+       "type": "filter"
+      },
+      "handle": 1,
+      "name": "input",
+      "rules": [
+       {
+        "addr": 18446614904754609920,
+        "exprs": [
+         {
+          "f": {
+           "dir": 2,
+           "dreg": 4,
+           "key": 0,
+           "len": 4,
+           "raw": {
+            "__bytes__": "0002040400000000"
+           }
+          },
+          "name": "ct",
+          "ops": "nft_ct_get_ops"
+         },
+         {
+          "f": {
+           "dreg": 4,
+           "len": 4,
+           "mask": {
+            "__bytes__": "06000000"
+           },
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000000000000404000000000000"
+           },
+           "sreg": 4,
+           "xor": {
+            "__bytes__": "00000000"
+           }
+          },
+          "name": "bitwise",
+          "ops": "nft_bitwise_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "00000000"
+           },
+           "len": 4,
+           "op": 1,
+           "raw": {
+            "__bytes__": "00000000ffffffff0420010000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 899,
+           "packets": 14,
+           "raw": {
+            "__bytes__": "780600610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 1,
+           "data": {
+            "__bytes__": "01000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "010000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 6,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614904754609728,
+        "exprs": [
+         {
+          "f": {
+           "dir": 2,
+           "dreg": 4,
+           "key": 0,
+           "len": 4,
+           "raw": {
+            "__bytes__": "0002040400000000"
+           }
+          },
+          "name": "ct",
+          "ops": "nft_ct_get_ops"
+         },
+         {
+          "f": {
+           "dreg": 4,
+           "len": 4,
+           "mask": {
+            "__bytes__": "01000000"
+           },
+           "op": 0,
+           "raw": {
+            "__bytes__": "01000000000000000404000000000000"
+           },
+           "sreg": 4,
+           "xor": {
+            "__bytes__": "00000000"
+           }
+          },
+          "name": "bitwise",
+          "ops": "nft_bitwise_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "00000000"
+           },
+           "len": 4,
+           "op": 1,
+           "raw": {
+            "__bytes__": "00000000ffffffff0420010000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 0,
+           "packets": 0,
+           "raw": {
+            "__bytes__": "a00600610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 0,
+           "data": {
+            "__bytes__": "00000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "000000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 7,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905184114176,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 15,
+           "len": 4,
+           "raw": {
+            "__bytes__": "0f04040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "02"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "02000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 1,
+           "dreg": 4,
+           "len": 4,
+           "offset": 12,
+           "raw": {
+            "__bytes__": "010c040400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "dreg": 0,
+           "invert": 0,
+           "raw": {
+            "__bytes__": "000ef79f858affff0400000000000000100ef79f858affff100ef79f858affff500ad09e858affff0000000000000000"
+           },
+           "set": 18446614905251892736,
+           "sreg": 4
+          },
+          "name": "lookup",
+          "ops": "nft_lookup_ops"
+         },
+         {
+          "f": {
+           "bytes": 0,
+           "packets": 0,
+           "raw": {
+            "__bytes__": "b00600610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 0,
+           "data": {
+            "__bytes__": "00000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "000000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 8,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905185309184,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 6,
+           "len": 16,
+           "raw": {
+            "__bytes__": "0610040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "6c6f0000000000000000000000000000"
+           },
+           "len": 16,
+           "op": 0,
+           "raw": {
+            "__bytes__": "6c6f0000000000000000000000000000ffffffffffffffffffffffffffffffff0410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp16_fast_ops"
+         },
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "1f90"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "1f900000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 120,
+           "packets": 2,
+           "raw": {
+            "__bytes__": "c00600610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 1,
+           "data": {
+            "__bytes__": "01000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "010000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 9,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905185310720,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "dreg": 0,
+           "invert": 0,
+           "raw": {
+            "__bytes__": "0080c19c858affff04000000000000001080c19c858affff1080c19c858affff500ad09e858affff0000000000000000"
+           },
+           "set": 18446614905198051328,
+           "sreg": 4
+          },
+          "name": "lookup",
+          "ops": "nft_lookup_ops"
+         },
+         {
+          "f": {
+           "dir": 2,
+           "dreg": 4,
+           "key": 0,
+           "len": 4,
+           "raw": {
+            "__bytes__": "0002040400000000"
+           }
+          },
+          "name": "ct",
+          "ops": "nft_ct_get_ops"
+         },
+         {
+          "f": {
+           "dreg": 4,
+           "len": 4,
+           "mask": {
+            "__bytes__": "08000000"
+           },
+           "op": 0,
+           "raw": {
+            "__bytes__": "08000000000000000404000000000000"
+           },
+           "sreg": 4,
+           "xor": {
+            "__bytes__": "00000000"
+           }
+          },
+          "name": "bitwise",
+          "ops": "nft_bitwise_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "00000000"
+           },
+           "len": 4,
+           "op": 1,
+           "raw": {
+            "__bytes__": "00000000ffffffff0420010000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 0,
+           "packets": 0,
+           "raw": {
+            "__bytes__": "d00600610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 1,
+           "data": {
+            "__bytes__": "01000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "010000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 11,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905185310464,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 15,
+           "len": 4,
+           "raw": {
+            "__bytes__": "0f04040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "02"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "02000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 1,
+           "dreg": 4,
+           "len": 4,
+           "offset": 12,
+           "raw": {
+            "__bytes__": "010c040400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "dreg": 0,
+           "invert": 0,
+           "raw": {
+            "__bytes__": "00f0f49b858affff040000000000000010f0f49b858affff10f0f49b858affff500ad09e858affff0000000000000000"
+           },
+           "set": 18446614905184645120,
+           "sreg": 4
+          },
+          "name": "lookup",
+          "ops": "nft_lookup_ops"
+         },
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "2328"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "23280000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 1,
+           "data": {
+            "__bytes__": "01000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "010000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 12,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905251825152,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "01"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "01000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 84,
+           "packets": 1,
+           "raw": {
+            "__bytes__": "e00600610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 1,
+           "data": {
+            "__bytes__": "01000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "010000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 13,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905184115712,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "11"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "11000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "0035"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "00350000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "burst": 5,
+           "bytes": false,
+           "invert": 0,
+           "nsecs": 1000000000,
+           "rate": 5,
+           "raw": {
+            "__bytes__": "a0d0c39e858affff00ca9a3b00000000050000000000000000ca9a3b00000000050000000000000000c2eb0b00000000"
+           }
+          },
+          "name": "limit",
+          "ops": "nft_limit_pkts_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 1,
+           "data": {
+            "__bytes__": "01000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "010000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 14,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905184115520,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "0017"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "00170000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "group": 0,
+           "level": 4,
+           "logflags": 0,
+           "prefix": "telnet ",
+           "qthreshold": 0,
+           "raw": {
+            "__bytes__": "0000000004000000000000000000000040ef1b81858affff"
+           },
+           "snaplen": 4,
+           "type": 0
+          },
+          "name": "log",
+          "ops": "nft_log_ops"
+         },
+         {
+          "f": {
+           "bytes": 60,
+           "packets": 1,
+           "raw": {
+            "__bytes__": "f00600610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 0,
+           "data": {
+            "__bytes__": "00000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "000000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 15,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614904754614272,
+        "exprs": [
+         {
+          "f": {
+           "chain": "audit",
+           "code": 4294967293,
+           "data": {
+            "__bytes__": "fdffffff00000000800ef69f858affff"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "fdffffff00000000800ef69f858affff0010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 16,
+        "udata": {
+         "__bytes__": ""
+        }
+       }
+      ]
+     },
+     {
+      "addr": 18446614905251827328,
+      "base": null,
+      "handle": 2,
+      "name": "audit",
+      "rules": [
+       {
+        "addr": 18446614905184113792,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 15,
+           "len": 4,
+           "raw": {
+            "__bytes__": "0f04040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "02"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "02000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 1,
+           "dreg": 4,
+           "len": 1,
+           "offset": 12,
+           "raw": {
+            "__bytes__": "010c010400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "0a"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "0a000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 0,
+           "packets": 0,
+           "raw": {
+            "__bytes__": "000700610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 4294967291,
+           "data": {
+            "__bytes__": "fbffffff000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "fbffffff0000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 17,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905251825664,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 3,
+           "len": 4,
+           "raw": {
+            "__bytes__": "0304040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "2a000000"
+           },
+           "len": 4,
+           "op": 0,
+           "raw": {
+            "__bytes__": "2a000000ffffffff0420000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 0,
+           "packets": 0,
+           "raw": {
+            "__bytes__": "100700610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 0,
+           "data": {
+            "__bytes__": "00000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "000000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 18,
+        "udata": {
+         "__bytes__": ""
+        }
+       }
+      ]
+     },
+     {
+      "addr": 18446614905185308752,
+      "base": {
+       "dev": null,
+       "hook": 3,
+       "policy": 1,
+       "prio": 0,
+       "type": "filter"
+      },
+      "handle": 3,
+      "name": "output",
+      "rules": [
+       {
+        "addr": 18446614905251826048,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 7,
+           "len": 16,
+           "raw": {
+            "__bytes__": "0710040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "6c6f0000000000000000000000000000"
+           },
+           "len": 16,
+           "op": 0,
+           "raw": {
+            "__bytes__": "6c6f0000000000000000000000000000ffffffffffffffffffffffffffffffff0410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp16_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 1343,
+           "packets": 21,
+           "raw": {
+            "__bytes__": "200700610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         }
+        ],
+        "handle": 19,
+        "udata": {
+         "__bytes__": ""
+        }
+       }
+      ]
+     }
+    ],
+    "family": 1,
+    "flags": 0,
+    "handle": 1,
+    "name": "filter",
+    "sets": [
+     {
+      "addr": 18446614905251892736,
+      "backend": "rhash",
+      "dlen": 0,
+      "dtype": 0,
+      "elements": [
+       {
+        "data": null,
+        "flags": 0,
+        "key": {
+         "__bytes__": "c000020a"
+        },
+        "key_end": null,
+        "verdict": null
+       },
+       {
+        "data": null,
+        "flags": 0,
+        "key": {
+         "__bytes__": "cb007163"
+        },
+        "key_end": null,
+        "verdict": null
+       },
+       {
+        "data": null,
+        "flags": 0,
+        "key": {
+         "__bytes__": "c6336407"
+        },
+        "key_end": null,
+        "verdict": null
+       }
+      ],
+      "flags": 0,
+      "gc_int": 0,
+      "handle": 4,
+      "klen": 4,
+      "ktype": 7,
+      "name": "blocked",
+      "nelems": 3,
+      "note": null,
+      "policy": 0,
+      "size": 0,
+      "timeout": 0,
+      "udata": {
+       "__bytes__": "000402000000"
+      }
+     },
+     {
+      "addr": 18446614905184645120,
+      "backend": "rbtree",
+      "dlen": 0,
+      "dtype": 0,
+      "elements": [
+       {
+        "data": null,
+        "flags": 1,
+        "key": {
+         "__bytes__": "ac100600"
+        },
+        "key_end": null,
+        "verdict": null
+       },
+       {
+        "data": null,
+        "flags": 0,
+        "key": {
+         "__bytes__": "ac100500"
+        },
+        "key_end": null,
+        "verdict": null
+       },
+       {
+        "data": null,
+        "flags": 1,
+        "key": {
+         "__bytes__": "0a0b0000"
+        },
+        "key_end": null,
+        "verdict": null
+       },
+       {
+        "data": null,
+        "flags": 0,
+        "key": {
+         "__bytes__": "0a0a0000"
+        },
+        "key_end": null,
+        "verdict": null
+       },
+       {
+        "data": null,
+        "flags": 1,
+        "key": {
+         "__bytes__": "00000000"
+        },
+        "key_end": null,
+        "verdict": null
+       }
+      ],
+      "flags": 4,
+      "gc_int": 0,
+      "handle": 5,
+      "klen": 4,
+      "ktype": 7,
+      "name": "admin_nets",
+      "nelems": 5,
+      "note": null,
+      "policy": 0,
+      "size": 0,
+      "timeout": 0,
+      "udata": {
+       "__bytes__": "000402000000"
+      }
+     },
+     {
+      "addr": 18446614905198051328,
+      "backend": "bitmap",
+      "dlen": 0,
+      "dtype": 0,
+      "elements": [
+       {
+        "data": null,
+        "flags": 0,
+        "key": {
+         "__bytes__": "0016"
+        },
+        "key_end": null,
+        "verdict": null
+       },
+       {
+        "data": null,
+        "flags": 0,
+        "key": {
+         "__bytes__": "01bb"
+        },
+        "key_end": null,
+        "verdict": null
+       }
+      ],
+      "flags": 3,
+      "gc_int": 0,
+      "handle": 10,
+      "klen": 2,
+      "ktype": 13,
+      "name": "__set0",
+      "nelems": 2,
+      "note": null,
+      "policy": 0,
+      "size": 2,
+      "timeout": 0,
+      "udata": {
+       "__bytes__": "0004020000000314000407000000010c000408000000010402000000"
+      }
+     }
+    ]
+   },
+   {
+    "addr": 18446614905184645632,
+    "chains": [
+     {
+      "addr": 18446614905185312592,
+      "base": {
+       "dev": null,
+       "hook": 0,
+       "policy": 1,
+       "prio": -100,
+       "type": "nat"
+      },
+      "handle": 1,
+      "name": "prerouting",
+      "rules": [
+       {
+        "addr": 18446614905184116096,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "08ae"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "08ae0000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "0a000002000000000000000000000000"
+           },
+           "dlen": 4,
+           "dreg": 4,
+           "raw": {
+            "__bytes__": "0a0000020000000000000000000000000404000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "00160000000000000000000000000000"
+           },
+           "dlen": 2,
+           "dreg": 8,
+           "raw": {
+            "__bytes__": "001600000000000000000000000000000802000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         },
+         {
+          "f": {
+           "family": 2,
+           "flags": 3,
+           "raw": {
+            "__bytes__": "0404080801020300"
+           },
+           "sreg_addr_max": 4,
+           "sreg_addr_min": 4,
+           "sreg_proto_max": 8,
+           "sreg_proto_min": 8,
+           "type": 1
+          },
+          "name": "nat",
+          "ops": "nft_nat_ops"
+         }
+        ],
+        "handle": 4,
+        "udata": {
+         "__bytes__": ""
+        }
+       }
+      ]
+     },
+     {
+      "addr": 18446614905185312336,
+      "base": {
+       "dev": null,
+       "hook": 3,
+       "policy": 1,
+       "prio": -100,
+       "type": "nat"
+      },
+      "handle": 2,
+      "name": "output",
+      "rules": [
+       {
+        "addr": 18446614905184114368,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "1f91"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "1f910000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "7f000001000000000000000000000000"
+           },
+           "dlen": 4,
+           "dreg": 4,
+           "raw": {
+            "__bytes__": "7f0000010000000000000000000000000404000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "1f900000000000000000000000000000"
+           },
+           "dlen": 2,
+           "dreg": 8,
+           "raw": {
+            "__bytes__": "1f9000000000000000000000000000000802000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         },
+         {
+          "f": {
+           "family": 2,
+           "flags": 3,
+           "raw": {
+            "__bytes__": "0404080801020300"
+           },
+           "sreg_addr_max": 4,
+           "sreg_addr_min": 4,
+           "sreg_proto_max": 8,
+           "sreg_proto_min": 8,
+           "type": 1
+          },
+          "name": "nat",
+          "ops": "nft_nat_ops"
+         }
+        ],
+        "handle": 5,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905184116480,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "0c38"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "0c380000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "1f900000000000000000000000000000"
+           },
+           "dlen": 2,
+           "dreg": 4,
+           "raw": {
+            "__bytes__": "1f9000000000000000000000000000000402000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         },
+         {
+          "f": {
+           "flags": 2,
+           "raw": {
+            "__bytes__": "0404020000000000"
+           },
+           "sreg_proto_max": 4,
+           "sreg_proto_min": 4
+          },
+          "name": "redir",
+          "ops": "nft_redir_ipv4_ops"
+         }
+        ],
+        "handle": 6,
+        "udata": {
+         "__bytes__": ""
+        }
+       }
+      ]
+     },
+     {
+      "addr": 18446614905185310032,
+      "base": {
+       "dev": null,
+       "hook": 4,
+       "policy": 1,
+       "prio": 100,
+       "type": "nat"
+      },
+      "handle": 3,
+      "name": "postrouting",
+      "rules": [
+       {
+        "addr": 18446614905184115328,
+        "exprs": [
+         {
+          "f": {
+           "base": 1,
+           "dreg": 4,
+           "len": 2,
+           "offset": 12,
+           "raw": {
+            "__bytes__": "010c020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "0a01"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "0a010000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "dreg": 4,
+           "key": 7,
+           "len": 16,
+           "raw": {
+            "__bytes__": "0710040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "65746830000000000000000000000000"
+           },
+           "len": 16,
+           "op": 0,
+           "raw": {
+            "__bytes__": "65746830000000000000000000000000ffffffffffffffffffffffffffffffff0410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp16_fast_ops"
+         },
+         {
+          "f": {
+           "flags": 0,
+           "raw": {
+            "__bytes__": "0000000000000000"
+           },
+           "sreg_proto_max": 0,
+           "sreg_proto_min": 0
+          },
+          "name": "masq",
+          "ops": "nft_masq_ipv4_ops"
+         }
+        ],
+        "handle": 7,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905251825024,
+        "exprs": [
+         {
+          "f": {
+           "base": 1,
+           "dreg": 4,
+           "len": 2,
+           "offset": 12,
+           "raw": {
+            "__bytes__": "010c020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "0a02"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "0a020000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "c0000201000000000000000000000000"
+           },
+           "dlen": 4,
+           "dreg": 4,
+           "raw": {
+            "__bytes__": "c00002010000000000000000000000000404000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         },
+         {
+          "f": {
+           "family": 2,
+           "flags": 1,
+           "raw": {
+            "__bytes__": "0404000000020100"
+           },
+           "sreg_addr_max": 4,
+           "sreg_addr_min": 4,
+           "sreg_proto_max": 0,
+           "sreg_proto_min": 0,
+           "type": 0
+          },
+          "name": "nat",
+          "ops": "nft_nat_ops"
+         }
+        ],
+        "handle": 8,
+        "udata": {
+         "__bytes__": ""
+        }
+       }
+      ]
+     }
+    ],
+    "family": 2,
+    "flags": 0,
+    "handle": 2,
+    "name": "nat",
+    "sets": []
+   }
+  ]
+ },
+ {
+  "net": 18446614905174823040,
+  "netns": 4026532172,
+  "tables": [
+   {
+    "addr": 18446614905251846144,
+    "chains": [
+     {
+      "addr": 18446614905185309520,
+      "base": {
+       "dev": null,
+       "hook": 1,
+       "policy": 1,
+       "prio": -200,
+       "type": "filter"
+      },
+      "handle": 1,
+      "name": "in",
+      "rules": [
+       {
+        "addr": 18446614905184115136,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "dreg": 0,
+           "invert": 0,
+           "raw": {
+            "__bytes__": "0054f69f858affff04000000000000001054f69f858affff1054f69f858affff5013ff9b858affff0800000000000000"
+           },
+           "set": 18446614905251845120,
+           "sreg": 4
+          },
+          "name": "lookup",
+          "ops": "nft_lookup_ops"
+         }
+        ],
+        "handle": 4,
+        "udata": {
+         "__bytes__": ""
+        }
+       },
+       {
+        "addr": 18446614905184113024,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "115c"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "115c0000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 0,
+           "packets": 0,
+           "raw": {
+            "__bytes__": "101400610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 1,
+           "data": {
+            "__bytes__": "01000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "010000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 5,
+        "udata": {
+         "__bytes__": ""
+        }
+       }
+      ]
+     },
+     {
+      "addr": 18446614905185311056,
+      "base": {
+       "dev": null,
+       "hook": 3,
+       "policy": 1,
+       "prio": -200,
+       "type": "filter"
+      },
+      "handle": 2,
+      "name": "out",
+      "rules": [
+       {
+        "addr": 18446614905184089600,
+        "exprs": [
+         {
+          "f": {
+           "dreg": 4,
+           "key": 15,
+           "len": 4,
+           "raw": {
+            "__bytes__": "0f04040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "02"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "02000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 1,
+           "dreg": 4,
+           "len": 4,
+           "offset": 16,
+           "raw": {
+            "__bytes__": "0110040400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "c0000232"
+           },
+           "len": 4,
+           "op": 0,
+           "raw": {
+            "__bytes__": "c0000232ffffffff0420000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "dreg": 4,
+           "key": 16,
+           "len": 4,
+           "raw": {
+            "__bytes__": "1004040000000000"
+           }
+          },
+          "name": "meta",
+          "ops": "nft_meta_get_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "06"
+           },
+           "len": 1,
+           "op": 0,
+           "raw": {
+            "__bytes__": "06000000ff0000000408000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "base": 2,
+           "dreg": 4,
+           "len": 2,
+           "offset": 2,
+           "raw": {
+            "__bytes__": "0202020400000000"
+           }
+          },
+          "name": "payload",
+          "ops": "nft_payload_fast_ops"
+         },
+         {
+          "f": {
+           "data": {
+            "__bytes__": "01bb"
+           },
+           "len": 2,
+           "op": 0,
+           "raw": {
+            "__bytes__": "01bb0000ffff00000410000000000000"
+           },
+           "sreg": 4
+          },
+          "name": "cmp",
+          "ops": "nft_cmp_fast_ops"
+         },
+         {
+          "f": {
+           "bytes": 60,
+           "packets": 1,
+           "raw": {
+            "__bytes__": "201400610e620000"
+           }
+          },
+          "name": "counter",
+          "ops": "nft_counter_ops"
+         },
+         {
+          "f": {
+           "chain": null,
+           "code": 0,
+           "data": {
+            "__bytes__": "00000000000000000000000000000000"
+           },
+           "dlen": 16,
+           "dreg": 0,
+           "raw": {
+            "__bytes__": "000000000000000000000000000000000010000000000000"
+           }
+          },
+          "name": "immediate",
+          "ops": "nft_imm_ops"
+         }
+        ],
+        "handle": 6,
+        "udata": {
+         "__bytes__": "001074656c656d6574727920636163686500"
+        }
+       }
+      ]
+     }
+    ],
+    "family": 1,
+    "flags": 0,
+    "handle": 1,
+    "name": "persist",
+    "sets": [
+     {
+      "addr": 18446614905251845120,
+      "backend": "rhash",
+      "dlen": 16,
+      "dtype": 4294967040,
+      "elements": [
+       {
+        "data": null,
+        "flags": 0,
+        "key": {
+         "__bytes__": "115c"
+        },
+        "key_end": null,
+        "verdict": [
+         1,
+         null
+        ]
+       },
+       {
+        "data": null,
+        "flags": 0,
+        "key": {
+         "__bytes__": "7a69"
+        },
+        "key_end": null,
+        "verdict": [
+         0,
+         null
+        ]
+       }
+      ],
+      "flags": 8,
+      "gc_int": 0,
+      "handle": 3,
+      "klen": 2,
+      "ktype": 13,
+      "name": "portmap",
+      "nelems": 2,
+      "note": null,
+      "policy": 0,
+      "size": 0,
+      "timeout": 0,
+      "udata": {
+       "__bytes__": "000402000000010400000000060400000000"
+      }
+     }
+    ]
+   }
+  ]
+ }
+]
