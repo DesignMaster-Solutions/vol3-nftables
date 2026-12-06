@@ -162,3 +162,29 @@ def test_transport_payload_without_l4_dependency_uses_th():
 def test_unknown_payload_base_and_payload_set_stay_visible():
     assert text([payload(7, 0, 1), cmp(b"\x01")]) == "@b7,0,8 0x1"
     assert text([E("payload", base=1, offset=8, len=1, sreg=4, raw=b"\x01")]) == "[payload 01]"
+
+
+def _set(**kw):
+    s = {"name": "s", "handle": 3, "flags": 0, "ktype": 7, "dtype": 0, "klen": 4, "dlen": 0, "elements": [],
+         "udata": b""}
+    s.update(kw)
+    return s
+
+
+def test_set_lines_flags_timeout_and_no_handles():
+    # text of nftables 1.0.9 for `flags constant`, `flags dynamic,timeout; timeout 1m` (checked in the guest image)
+    assert L.set_lines(_set(flags=L.NFT_SET_CONSTANT), False) == ["\tset s {", "\t\ttype ipv4_addr",
+                                                                   "\t\tflags constant", "\t}"]
+    lines = L.set_lines(_set(flags=L.NFT_SET_EVAL | L.NFT_SET_TIMEOUT, timeout=60000), True)
+    assert lines == ["\tset s { # handle 3", "\t\ttype ipv4_addr", "\t\tflags dynamic,timeout", "\t\ttimeout 1m", "\t}"]
+
+
+def test_gre_protocol_and_unknown_l4_keep_th():
+    dep = [E("meta", key=16, len=1, dreg=4), cmp(b"\x2f")]  # meta l4proto gre
+    assert text(dep + [payload(2, 2, 2), cmp(b"\x00\x01")], "inet") == "gre protocol 0x0001"
+    ospf = [E("meta", key=16, len=1, dreg=4), cmp(b"\x59")]
+    assert text(ospf + [payload(2, 2, 2), cmp(b"\x00\x35")], "inet") == "th dport 53"
+
+
+def test_unknown_datatype_of_a_power_of_two_length_is_hex_too():
+    assert L.fmt_value("type42", b"\x01\x02") == "0x0102"

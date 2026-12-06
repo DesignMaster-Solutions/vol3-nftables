@@ -103,6 +103,18 @@ class Reader:
             yield node - off
             node = self.u64(node)
 
+    def jiffies_to_ms(self, j: int) -> int:
+        """set->timeout is kept in jiffies; HZ comes from tick_nsec (NSEC_PER_SEC / HZ) of this kernel."""
+        if not j:
+            return 0
+        if not hasattr(self, "_hz"):
+            tick = self.u64(self.vmlinux.get_absolute_symbol_address("tick_nsec")) \
+                if self.vmlinux.has_symbol("tick_nsec") else 0
+            self._hz = round(1e9 / tick) if tick else 0
+        if not self._hz:
+            raise Unsupported("tick_nsec not readable: set timeouts cannot be converted from jiffies")
+        return j * 1000 // self._hz
+
     def _cpu_offsets(self) -> List[int]:
         if not self.vmlinux.has_symbol("__per_cpu_offset"):
             return [0]
@@ -356,7 +368,8 @@ class Reader:
         backend = BACKENDS.get(self.names.get(ops, ""), self.names.get(ops, "unknown"))
         d = {"addr": addr, "name": self.cstr(int(s.name)), "handle": int(s.handle), "flags": int(s.flags),
              "ktype": int(s.ktype), "dtype": int(s.dtype), "klen": int(s.klen), "dlen": int(s.dlen),
-             "size": int(s.size), "policy": int(s.policy), "timeout": int(s.timeout), "gc_int": int(s.gc_int),
+             "size": int(s.size), "policy": int(s.policy),
+             "timeout": self.jiffies_to_ms(int(s.timeout)), "gc_int": int(s.gc_int),
              "nelems": int(s.nelems.counter), "backend": backend, "elements": [], "note": None}
         udlen = int(s.udlen)
         d["udata"] = self.read(int(s.udata), udlen) if udlen and int(s.udata) else b""

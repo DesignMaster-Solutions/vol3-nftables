@@ -4,7 +4,9 @@ Comparison rule (README, "How the output is checked"): lines must be equal, exce
 `counter packets N bytes M`, where memory may be >= the serial (the guest keeps running between printing the
 ruleset and the dump, so counters can only grow)."""
 
-from conftest import needs_sample, nft_truth, nsinodes, ruleset_rows, same_line, sets_rows
+import re
+
+from conftest import needs_sample, nft_truth, nsinodes, ruleset_rows, same_line, sets_rows, vol
 
 pytestmark = needs_sample
 
@@ -44,5 +46,21 @@ def test_sets_lists_every_element_of_the_named_sets():
     want |= {(ns["ns3"], "v6nets", e) for e in ("2001:db8::/32", "fe80::1")}
     want |= {(ns["ns3"], "ranges", e) for e in ("1000-2000", "3000")}
     want |= {(ns["ns3"], "macs", e) for e in ("02:00:00:00:00:01", "02:00:00:00:00:02")}
+    want |= {(ns["ns3"], "fixed", "192.0.2.1"), (ns["ns3"], "seen", "(empty)")}  # an empty set still gets a row
     want |= {(ns["ns3"], "marks", e) for e in ("10.0.0.1 : 0x00000001", "10.0.0.2 : 0x00000010")}
     assert got == want
+
+
+def test_netns_option_keeps_only_that_namespace():
+    ns2 = nsinodes()["ns2"]
+    rows = vol("linux.nftables.Ruleset", "--netns", str(ns2))
+    assert rows and {r["NetNS"] for r in rows} == {ns2}
+
+
+def test_no_handles_prints_like_nft_list_ruleset():
+    ns = nsinodes()
+    rows = vol("linux.nftables.Ruleset", "--no-handles")
+    for name, lines in nft_truth().items():
+        mem = [r["Line"] for r in rows if r["NetNS"] == ns[name]]
+        want = [re.sub(r" # handle \d+$", "", x) for x in lines]
+        assert len(mem) == len(want) and all(map(same_line, want, mem)), name

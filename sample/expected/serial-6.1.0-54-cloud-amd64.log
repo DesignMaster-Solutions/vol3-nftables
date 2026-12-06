@@ -1,4 +1,5 @@
 GUEST_BOOTED 6.1.0-54-cloud-amd64
+TRUTH nomodule nft_counter
 TRUTH modules bridge libcrc32c llc nf_conntrack nf_defrag_ipv4 nf_defrag_ipv6 nf_log_syslog nf_nat nf_tables nfnetlink nfnetlink_log nft_chain_nat nft_ct nft_limit nft_log nft_masq nft_meta_bridge nft_nat nft_redir stp 
 TRUTH nsinode ns=init net:[4026531840]
 TRUTH nsinode ns=ns1 net:[4026532119]
@@ -98,66 +99,79 @@ TRUTH nft ns=ns3 |		elements = { 02:00:00:00:00:01,
 TRUTH nft ns=ns3 |			     02:00:00:00:00:02 }
 TRUTH nft ns=ns3 |	}
 TRUTH nft ns=ns3 |
-TRUTH nft ns=ns3 |	map marks { # handle 9
+TRUTH nft ns=ns3 |	set fixed { # handle 9
+TRUTH nft ns=ns3 |		type ipv4_addr
+TRUTH nft ns=ns3 |		flags constant
+TRUTH nft ns=ns3 |		elements = { 192.0.2.1 }
+TRUTH nft ns=ns3 |	}
+TRUTH nft ns=ns3 |
+TRUTH nft ns=ns3 |	set seen { # handle 10
+TRUTH nft ns=ns3 |		type ipv4_addr
+TRUTH nft ns=ns3 |		flags dynamic,timeout
+TRUTH nft ns=ns3 |		timeout 1m
+TRUTH nft ns=ns3 |	}
+TRUTH nft ns=ns3 |
+TRUTH nft ns=ns3 |	map marks { # handle 11
 TRUTH nft ns=ns3 |		type ipv4_addr : mark
 TRUTH nft ns=ns3 |		elements = { 10.0.0.1 : 0x00000001, 10.0.0.2 : 0x00000010 }
 TRUTH nft ns=ns3 |	}
 TRUTH nft ns=ns3 |
 TRUTH nft ns=ns3 |	chain flt { # handle 1
 TRUTH nft ns=ns3 |		type filter hook forward priority mangle + 5; policy accept;
-TRUTH nft ns=ns3 |		ip ttl 1 counter packets 0 bytes 0 drop # handle 10
-TRUTH nft ns=ns3 |		ip6 hoplimit 255 accept # handle 11
-TRUTH nft ns=ns3 |		ip6 saddr 2001:db8::/32 counter packets 0 bytes 0 accept # handle 12
-TRUTH nft ns=ns3 |		ip6 daddr @v6nets drop # handle 13
-TRUTH nft ns=ns3 |		ip6 saddr 2001:db8:1::/48 drop # handle 14
-TRUTH nft ns=ns3 |		ip saddr 10.20.30.0/24 drop # handle 15
-TRUTH nft ns=ns3 |		ip daddr != 10.0.0.0/8 accept # handle 16
-TRUTH nft ns=ns3 |		tcp dport @ranges accept # handle 17
-TRUTH nft ns=ns3 |		tcp dport != 22 tcp sport > 1024 accept # handle 18
-TRUTH nft ns=ns3 |		udp length < 20 drop # handle 19
-TRUTH nft ns=ns3 |		tcp flags syn / fin,syn,rst,ack accept # handle 20
-TRUTH nft ns=ns3 |		meta skuid 0 accept # handle 21
-TRUTH nft ns=ns3 |		meta pkttype broadcast drop # handle 22
-TRUTH nft ns=ns3 |		meta length > 1000 drop # handle 23
-TRUTH nft ns=ns3 |		meta mark 0x00000002 accept # handle 24
-TRUTH nft ns=ns3 |		ct mark 0x0000002a accept # handle 25
-TRUTH nft ns=ns3 |		ct status dnat accept # handle 26
-TRUTH nft ns=ns3 |		ct direction reply accept # handle 27
-TRUTH nft ns=ns3 |		ct original ip saddr 10.0.0.1 accept # handle 28
-TRUTH nft ns=ns3 |		ct state new,untracked accept # handle 29
-TRUTH nft ns=ns3 |		ether saddr @macs accept # handle 30
-TRUTH nft ns=ns3 |		meta mark set ip saddr map @marks # handle 31
-TRUTH nft ns=ns3 |		ct mark set meta mark # handle 32
-TRUTH nft ns=ns3 |		meta mark set 0x00000007 # handle 33
-TRUTH nft ns=ns3 |		log prefix "lvl " level crit # handle 34
-TRUTH nft ns=ns3 |		log flags all # handle 35
-TRUTH nft ns=ns3 |		log prefix "grp " group 3 # handle 36
-TRUTH nft ns=ns3 |		limit rate over 10/minute burst 3 packets drop # handle 37
-TRUTH nft ns=ns3 |		limit rate 1 mbytes/second accept # handle 38
-TRUTH nft ns=ns3 |		limit rate 400 kbytes/second burst 100 kbytes accept # handle 39
-TRUTH nft ns=ns3 |		goto side # handle 40
+TRUTH nft ns=ns3 |		ip ttl 1 counter packets 0 bytes 0 drop # handle 12
+TRUTH nft ns=ns3 |		ip6 hoplimit 255 accept # handle 13
+TRUTH nft ns=ns3 |		ip6 saddr 2001:db8::/32 counter packets 0 bytes 0 accept # handle 14
+TRUTH nft ns=ns3 |		ip6 daddr @v6nets drop # handle 15
+TRUTH nft ns=ns3 |		ip6 saddr 2001:db8:1::/48 drop # handle 16
+TRUTH nft ns=ns3 |		ip saddr 10.20.30.0/24 drop # handle 17
+TRUTH nft ns=ns3 |		ip daddr != 10.0.0.0/8 accept # handle 18
+TRUTH nft ns=ns3 |		tcp dport @ranges accept # handle 19
+TRUTH nft ns=ns3 |		tcp dport != 22 tcp sport > 1024 accept # handle 20
+TRUTH nft ns=ns3 |		udp length < 20 drop # handle 21
+TRUTH nft ns=ns3 |		tcp flags syn / fin,syn,rst,ack accept # handle 22
+TRUTH nft ns=ns3 |		meta skuid 0 accept # handle 23
+TRUTH nft ns=ns3 |		meta pkttype broadcast drop # handle 24
+TRUTH nft ns=ns3 |		meta length > 1000 drop # handle 25
+TRUTH nft ns=ns3 |		meta mark 0x00000002 accept # handle 26
+TRUTH nft ns=ns3 |		ct mark 0x0000002a accept # handle 27
+TRUTH nft ns=ns3 |		ct status dnat accept # handle 28
+TRUTH nft ns=ns3 |		ct direction reply accept # handle 29
+TRUTH nft ns=ns3 |		ct original ip saddr 10.0.0.1 accept # handle 30
+TRUTH nft ns=ns3 |		ct state new,untracked accept # handle 31
+TRUTH nft ns=ns3 |		ether saddr @macs accept # handle 32
+TRUTH nft ns=ns3 |		meta mark set ip saddr map @marks # handle 33
+TRUTH nft ns=ns3 |		ct mark set meta mark # handle 34
+TRUTH nft ns=ns3 |		meta mark set 0x00000007 # handle 35
+TRUTH nft ns=ns3 |		log prefix "lvl " level crit # handle 36
+TRUTH nft ns=ns3 |		log flags all # handle 37
+TRUTH nft ns=ns3 |		log prefix "grp " group 3 # handle 38
+TRUTH nft ns=ns3 |		limit rate over 10/minute burst 3 packets drop # handle 39
+TRUTH nft ns=ns3 |		limit rate 1 mbytes/second accept # handle 40
+TRUTH nft ns=ns3 |		limit rate 400 kbytes/second burst 100 kbytes accept # handle 41
+TRUTH nft ns=ns3 |		goto side # handle 42
 TRUTH nft ns=ns3 |	}
 TRUTH nft ns=ns3 |
 TRUTH nft ns=ns3 |	chain side { # handle 2
-TRUTH nft ns=ns3 |		icmp type echo-request accept # handle 41
-TRUTH nft ns=ns3 |		return # handle 42
+TRUTH nft ns=ns3 |		icmp type echo-request accept # handle 43
+TRUTH nft ns=ns3 |		gre protocol 0x0001 accept # handle 44
+TRUTH nft ns=ns3 |		return # handle 45
 TRUTH nft ns=ns3 |	}
 TRUTH nft ns=ns3 |
 TRUTH nft ns=ns3 |	chain pre { # handle 3
 TRUTH nft ns=ns3 |		type nat hook prerouting priority dstnat + 1; policy accept;
-TRUTH nft ns=ns3 |		tcp dport 80 dnat ip to 10.0.0.1-10.0.0.5:8000-8010 # handle 43
-TRUTH nft ns=ns3 |		tcp dport 81 dnat ip to 10.0.0.9 # handle 44
+TRUTH nft ns=ns3 |		tcp dport 80 dnat ip to 10.0.0.1-10.0.0.5:8000-8010 # handle 46
+TRUTH nft ns=ns3 |		tcp dport 81 dnat ip to 10.0.0.9 # handle 47
 TRUTH nft ns=ns3 |	}
 TRUTH nft ns=ns3 |
 TRUTH nft ns=ns3 |	chain post { # handle 4
 TRUTH nft ns=ns3 |		type nat hook postrouting priority srcnat - 2; policy accept;
-TRUTH nft ns=ns3 |		oifname "eth*" meta l4proto tcp masquerade to :1024-2048 random # handle 45
-TRUTH nft ns=ns3 |		ip saddr 10.9.0.0/16 snat ip to 192.0.2.1 fully-random # handle 46
+TRUTH nft ns=ns3 |		oifname "eth*" meta l4proto tcp masquerade to :1024-2048 random # handle 48
+TRUTH nft ns=ns3 |		ip saddr 10.9.0.0/16 snat ip to 192.0.2.1 fully-random # handle 49
 TRUTH nft ns=ns3 |	}
 TRUTH nft ns=ns3 |
 TRUTH nft ns=ns3 |	chain out { # handle 5
 TRUTH nft ns=ns3 |		type nat hook output priority dstnat + 10; policy accept;
-TRUTH nft ns=ns3 |		tcp dport 3129 redirect to :8080-8090 # handle 47
+TRUTH nft ns=ns3 |		tcp dport 3129 redirect to :8080-8090 # handle 50
 TRUTH nft ns=ns3 |	}
 TRUTH nft ns=ns3 |}
 TRUTH nft ns=ns3 |table ip6 six { # handle 2
@@ -212,7 +226,7 @@ PID   PPID  USER     STAT COMMAND          COMMAND
    14     2 root     SW   ksoftirqd/0      [ksoftirqd/0]
    15     2 root     IW   rcu_preempt      [rcu_preempt]
    16     2 root     SW   migration/0      [migration/0]
-   17     2 root     IW   kworker/0:1-eve  [kworker/0:1-eve]
+   17     2 root     IW   kworker/0:1-mm_  [kworker/0:1-mm_]
    18     2 root     SW   cpuhp/0          [cpuhp/0]
    20     2 root     SW   kdevtmpfs        [kdevtmpfs]
    21     2 root     IW<  inet_frag_wq     [inet_frag_wq]
@@ -232,7 +246,7 @@ PID   PPID  USER     STAT COMMAND          COMMAND
    35     2 root     IW<  kworker/0:1H     [kworker/0:1H]
    36     2 root     SW   kswapd0          [kswapd0]
    42     2 root     IW<  kthrotld         [kthrotld]
-   45     2 root     IW   kworker/0:2-mm_  [kworker/0:2-mm_]
+   45     2 root     IW   kworker/0:2-eve  [kworker/0:2-eve]
    47     2 root     IW<  acpi_thermal_pm  [acpi_thermal_pm]
    48     2 root     IW<  nvme-wq          [nvme-wq]
    49     2 root     IW<  nvme-reset-wq    [nvme-reset-wq]
@@ -241,8 +255,8 @@ PID   PPID  USER     STAT COMMAND          COMMAND
    52     2 root     IW<  ipv6_addrconf    [ipv6_addrconf]
    57     2 root     IW<  kstrp            [kstrp]
    61     2 root     IW<  kworker/u3:0     [kworker/u3:0]
-   99     1 root     S    sleep            sleep 2147483647
-  144     1 root     S    sleep            sleep 2147483647
-  193     1 root     S    sleep            sleep 2147483647
-  236     1 root     R    ps               ps -o pid,ppid,user,stat,comm,args
+  102     1 root     S    sleep            sleep 2147483647
+  147     1 root     S    sleep            sleep 2147483647
+  196     1 root     S    sleep            sleep 2147483647
+  238     1 root     R    ps               ps -o pid,ppid,user,stat,comm,args
 GUEST_READY_FOR_DUMP

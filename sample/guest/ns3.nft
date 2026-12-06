@@ -15,6 +15,16 @@ table inet cover {
 		type ether_addr
 		elements = { 02:00:00:00:00:01, 02:00:00:00:00:02 }
 	}
+	set fixed {
+		type ipv4_addr
+		flags constant
+		elements = { 192.0.2.1 }
+	}
+	set seen {
+		type ipv4_addr
+		flags dynamic,timeout
+		timeout 1m
+	}
 	map marks {
 		type ipv4_addr : mark
 		elements = { 10.0.0.1 : 0x00000001, 10.0.0.2 : 0x00000010 }
@@ -55,6 +65,7 @@ table inet cover {
 	}
 	chain side {
 		icmp type echo-request accept
+		meta l4proto gre gre protocol 0x0001 accept
 		return
 	}
 	chain pre {

@@ -123,6 +123,7 @@ TH = {
     "udplite": {(0, 2): ("sport", "inet_service"), (2, 2): ("dport", "inet_service")},
     "sctp": {(0, 2): ("sport", "inet_service"), (2, 2): ("dport", "inet_service")},
     "dccp": {(0, 2): ("sport", "inet_service"), (2, 2): ("dport", "inet_service")},
+    "gre": {(2, 2): ("protocol", "ether_type")},
     "icmp": {(0, 1): ("type", "icmp_type"), (1, 1): ("code", "integer")},
     "ipv6-icmp": {(0, 1): ("type", "icmpv6_type"), (1, 1): ("code", "integer")},
     "th": {(0, 2): ("sport", "inet_service"), (2, 2): ("dport", "inet_service")},
@@ -420,8 +421,8 @@ class RuleText:
             self._use_dep("l4")
             if L4_IMPLIES_L3.get(self.l4) == self.deps.get("l3", (0, None))[1]:
                 self._use_dep("l3")  # icmp implies ipv4: nft drops the meta nfproto ipv4 it added for it
-            proto = self.l4 or "th"
-            table = TH.get(proto, TH["th"])
+            proto = self.l4 if self.l4 in TH else "th"  # nft 1.0.9: `meta l4proto ospf th dport 53` -> th dport 53
+            table = TH[proto]
             if (off, ln) in table:
                 name, dt = table[(off, ln)]
                 sel = Sel("payload", "%s %s" % (HEADER_NAME.get(proto, proto), name), dt, ln)
@@ -737,15 +738,22 @@ def set_type_text(s):
 def set_lines(s, handles):
     is_map = bool(s["flags"] & NFT_SET_MAP)
     out = ["\t%s %s {%s" % ("map" if is_map else "set", s["name"], " # handle %d" % s["handle"] if handles else "")]
+    # order and conditions of nftables 1.0.9 src/rule.c set_print_declaration()
     out.append("\t\ttype " + set_type_text(s))
-    flags = [n for bit, n in ((NFT_SET_CONSTANT, "constant"), (NFT_SET_INTERVAL, "interval"),
-                              (NFT_SET_TIMEOUT, "timeout"), (NFT_SET_EVAL, "dynamic")) if s["flags"] & bit]
-    if flags:
-        out.append("\t\tflags " + ",".join(flags))
+    if not s["flags"] & NFT_SET_CONSTANT:
+        if s.get("policy"):  # NFT_SET_POL_MEMORY
+            out.append("\t\tpolicy memory")
+        if s.get("size"):
+            out.append("\t\tsize %d" % s["size"])
+    shown = s["flags"] & ~(NFT_SET_TIMEOUT if s.get("timeout") else 0)  # timeout flag redundant with a timeout
+    if shown & (NFT_SET_CONSTANT | NFT_SET_INTERVAL | NFT_SET_TIMEOUT | NFT_SET_EVAL):
+        out.append("\t\tflags " + ",".join(n for bit, n in (
+            (NFT_SET_CONSTANT, "constant"), (NFT_SET_EVAL, "dynamic"), (NFT_SET_INTERVAL, "interval"),
+            (NFT_SET_TIMEOUT, "timeout")) if s["flags"] & bit))
     if s.get("timeout"):
         out.append("\t\ttimeout %s" % _time_text(s["timeout"]))
-    if s.get("size"):
-        out.append("\t\tsize %d" % s["size"])
+    if s.get("gc_int"):
+        out.append("\t\tgc-interval %s" % _time_text(s["gc_int"]))
     comment = _udata_comment(s.get("udata") or b"", 7)
     if comment is not None:
         out.append('\t\tcomment "%s"' % comment)
