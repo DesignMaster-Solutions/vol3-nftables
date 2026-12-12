@@ -1,6 +1,7 @@
 # vol3-nftables: the nftables ruleset from Linux memory (Volatility 3)
 
-Two Volatility 3 plugins that read the nftables firewall out of a Linux memory image: every table, chain, rule and
+A memory-forensics examiner needs to see which ports a recovered firewall allowed before the machine was rebooted.
+These two Volatility 3 plugins read the nftables firewall out of a Linux memory image: every table, chain, rule and
 set of every network namespace, printed the way `nft -a list ruleset` prints it on the live system, so the result
 can be diffed against the expected configuration or another dump. Firewall tampering (MITRE ATT&CK T1562.004:
 opening a port, a verdict-map backdoor, a NAT redirect, a high-priority chain that silently drops an EDR's traffic)
@@ -56,6 +57,13 @@ dwarf2json linux --elf vmlinux --system-map System.map \
 with `nf_tables.ko` and the `nft_*.ko` of the kernel's debug package (`usr/lib/debug/lib/modules/<kernel>/kernel/
 net/netfilter/` in Debian's `linux-image-*-dbg`). `sample/builder/inner.sh` does exactly that. Without these types
 the plugins print no rows and say why; they do not guess offsets.
+
+## December 12 correction: aligned port ranges
+
+The submitted v1.0.0 printed ports `1024-2047` as `1024/6`. The correction restores both endpoints for ports and
+Ethernet addresses, preserving IPv4/IPv6 prefixes and singleton values. Native nftables 1.0.9 output, regression
+tests and mutation results are linked in the [correction report](docs/evidence/intervals-20261212/README.md).
+This is a decoder correction; it does not introduce new memory samples or claim field validation.
 
 ## Validation
 

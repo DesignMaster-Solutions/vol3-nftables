@@ -92,7 +92,17 @@ The tests themselves are checked: each new test was seen failing before the fix 
   internal kind label never printed, a `<=` that cannot differ for the field sizes nft uses) or branches no sample
   reaches (expression and key types the three rulesets do not use).
 
+## December 12 interval correction
+
+The v1.0.0 decoder printed aligned port and Ethernet intervals in prefix notation even though nftables does not
+allow that notation for these datatypes. The [correction and native-tool evidence](evidence/intervals-20261212/README.md)
+include the before/after, 13 new regression cases and targeted mutation results. The original three-kernel samples
+remain unchanged. This is an increment to this contest entry, not an additional entry.
+
 ## Limits
+
+- Host-order mark intervals and interface-name wildcard intervals do not yet have validated native reconstruction;
+  do not assume their rendered text matches nft. The December correction covers numeric ports and Ethernet ranges.
 
 - Expressions decoded: payload, cmp, bitwise, byteorder, meta, ct, immediate, lookup (sets, maps, verdict maps),
   counter, log, limit, nat, masq, redir. Every other expression (reject, quota, objref, fib, socket, dynset,

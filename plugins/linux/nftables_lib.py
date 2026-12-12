@@ -338,7 +338,12 @@ def _interval_text(dtype, start, end_excl):
     if kind == "prefix":
         if v == len(start) * 8:
             return fmt_value(dtype, start)
-        return "%s/%d" % (fmt_value(dtype, start), v)
+        if dtype not in ("inet_service", "ether_addr"):
+            return "%s/%d" % (fmt_value(dtype, start), v)
+        # Neither type has DTYPE_F_PREFIX in nftables 1.0.9.
+        # Numeric ports and Ethernet addresses retain both endpoints.
+        limit = _int_be(end_excl) if end_excl is not None else (1 << (len(start) * 8))
+        v = (limit - 1).to_bytes(len(start), "big")
     return "%s-%s" % (fmt_value(dtype, start), fmt_value(dtype, v))
 
 

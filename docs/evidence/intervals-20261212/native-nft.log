@@ -1,0 +1,38 @@
+nftables v1.0.9 (Old Doc Yak #3)
+table inet r1117 {
+	set aligned_ports {
+		type inet_service
+		flags interval
+		elements = { 1024-2047 }
+	}
+
+	set all_ports {
+		type inet_service
+		flags interval
+		elements = { 0-65535 }
+	}
+
+	set tail_ports {
+		type inet_service
+		flags interval
+		elements = { 32768-65535 }
+	}
+
+	set one_port {
+		type inet_service
+		flags interval
+		elements = { 1024 }
+	}
+
+	set address_prefix {
+		type ipv4_addr
+		flags interval
+		elements = { 10.0.0.0/24 }
+	}
+
+	set ethernet_range {
+		type ether_addr
+		flags interval
+		elements = { 00:00:00:00:04:00-00:00:00:00:07:ff }
+	}
+}
