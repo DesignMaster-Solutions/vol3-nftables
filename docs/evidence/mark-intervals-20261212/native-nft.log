@@ -1,0 +1,91 @@
+nftables v1.0.9 (Old Doc Yak #3)
+aligned mark_check 4
+aligned mark_check 0
+	element 00000000  : 1 [end]	element 00040000  : 0 [end]	element 00080000  : 1 [end]
+plain mark_check 0
+plain mark_check 0
+	element 12345678  : 0 [end]
+one mark_check 4
+one mark_check 0
+	element 00000000  : 1 [end]	element 78563412  : 0 [end]	element 79563412  : 1 [end]
+unaligned mark_check 4
+unaligned mark_check 0
+	element 00000000  : 1 [end]	element 78563412  : 0 [end]	element 91563412  : 1 [end]
+tail mark_check 4
+tail mark_check 0
+	element 00000000  : 1 [end]	element 00000080  : 0 [end]  userdata = { \x01\x04\x01\x00\x00\x00 }
+whole mark_check 4
+whole mark_check 0
+	element 00000000  : 0 [end]  userdata = { \x01\x04\x01\x00\x00\x00 }
+zero mark_check 4
+zero mark_check 0
+	element 00000000  : 0 [end]	element 01000000  : 1 [end]
+last mark_check 4
+last mark_check 0
+	element 00000000  : 1 [end]	element ffffffff  : 0 [end]  userdata = { \x01\x04\x01\x00\x00\x00 }
+verdicts mark_check c
+verdicts mark_check 0
+	element 00000000  : 1 [end]	element 00040000  : accept 0 [end]	element 00080000  : 1 [end]
+marks mark_check c
+marks mark_check 0
+	element 00000000  : 1 [end]	element 00040000  : 12345678 0 [end]	element 00080000  : 1 [end]
+table inet mark_check {
+	set aligned {
+		type mark
+		flags interval
+		elements = { 0x00000400/22 }
+	}
+
+	set plain {
+		type mark
+		elements = { 0x12345678 }
+	}
+
+	set one {
+		type mark
+		flags interval
+		elements = { 0x12345678 }
+	}
+
+	set unaligned {
+		type mark
+		flags interval
+		elements = { 0x12345678-0x12345690 }
+	}
+
+	set tail {
+		type mark
+		flags interval
+		elements = { 0x80000000/1 }
+	}
+
+	set whole {
+		type mark
+		flags interval
+		elements = { 0x00000000/0 }
+	}
+
+	set zero {
+		type mark
+		flags interval
+		elements = { 0x00000000 }
+	}
+
+	set last {
+		type mark
+		flags interval
+		elements = { 0xffffffff }
+	}
+
+	map verdicts {
+		type mark : verdict
+		flags interval
+		elements = { 0x00000400/22 : accept }
+	}
+
+	map marks {
+		type mark : mark
+		flags interval
+		elements = { 0x00000400/22 : 0x12345678 }
+	}
+}

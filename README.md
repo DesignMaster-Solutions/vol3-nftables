@@ -65,6 +65,13 @@ Ethernet addresses, preserving IPv4/IPv6 prefixes and singleton values. Native n
 tests and mutation results are linked in the [correction report](docs/evidence/intervals-20261212/README.md).
 This is a decoder correction; it does not introduce new memory samples or claim field validation.
 
+## December 12 correction: mark interval byte order
+
+The submitted decoder also reversed the value of mark interval keys: `0x00000400/22` became `0x00040000/22`.
+The correction covers simple rbtree mark intervals while preserving ordinary mark keys and map values.
+[Native comparison, regression results and limits](docs/evidence/mark-intervals-20261212/README.md) are part of
+this entry. The new cases use explicit key fixtures, not new memory captures.
+
 ## Validation
 
 `sample/` builds a benign guest (Alpine userland, nftables 1.0.9, QEMU) on three Debian kernels, 5.10.0-32,

@@ -101,8 +101,10 @@ remain unchanged. This is an increment to this contest entry, not an additional 
 
 ## Limits
 
-- Host-order mark intervals and interface-name wildcard intervals do not yet have validated native reconstruction;
-  do not assume their rendered text matches nft. The December correction covers numeric ports and Ethernet ranges.
+- Simple rbtree mark intervals now have native-output/decoder validation (see the
+  [mark correction](evidence/mark-intervals-20261212/README.md)); ordinary mark values remain host-order.
+  Mark keys in the separate key_end/pipapo path, other host-order interval datatypes and interface-name wildcard
+  reconstruction remain unvalidated. No new mark-interval memory capture is included.
 
 - Expressions decoded: payload, cmp, bitwise, byteorder, meta, ct, immediate, lookup (sets, maps, verdict maps),
   counter, log, limit, nat, masq, redir. Every other expression (reject, quota, objref, fib, socket, dynset,

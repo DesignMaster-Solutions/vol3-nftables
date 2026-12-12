@@ -1,0 +1,136 @@
+FFFF...FF.                                                               [100%]
+=================================== FAILURES ===================================
+___________ test_mark_interval_native_text[1024-2048-0x00000400/22] ____________
+
+start = 1024, end = 2048, want = '0x00000400/22'
+
+    @pytest.mark.parametrize("start,end,want", [
+        (0x400, 0x800, "0x00000400/22"),
+        (0x12345678, 0x12345679, "0x12345678"),
+        (0x12345678, 0x12345691, "0x12345678-0x12345690"),
+        (0x80000000, None, "0x80000000/1"),
+        (0, None, "0x00000000/0"),
+        (0, 1, "0x00000000"),
+        (0xffffffff, None, "0xffffffff"),
+    ])
+    def test_mark_interval_native_text(start, end, want):
+>       assert L._interval_text("mark", start.to_bytes(4, "big"),
+                                None if end is None else end.to_bytes(4, "big")) == want
+E       AssertionError: assert '0x00040000/22' == '0x00000400/22'
+E         
+E         - 0x00000400/22
+E         ?   --
+E         + 0x00040000/22
+E         ?         ++
+
+tests/test_mark_intervals.py:17: AssertionError
+________ test_mark_interval_native_text[305419896-305419897-0x12345678] ________
+
+start = 305419896, end = 305419897, want = '0x12345678'
+
+    @pytest.mark.parametrize("start,end,want", [
+        (0x400, 0x800, "0x00000400/22"),
+        (0x12345678, 0x12345679, "0x12345678"),
+        (0x12345678, 0x12345691, "0x12345678-0x12345690"),
+        (0x80000000, None, "0x80000000/1"),
+        (0, None, "0x00000000/0"),
+        (0, 1, "0x00000000"),
+        (0xffffffff, None, "0xffffffff"),
+    ])
+    def test_mark_interval_native_text(start, end, want):
+>       assert L._interval_text("mark", start.to_bytes(4, "big"),
+                                None if end is None else end.to_bytes(4, "big")) == want
+E       AssertionError: assert '0x78563412' == '0x12345678'
+E         
+E         - 0x12345678
+E         + 0x78563412
+
+tests/test_mark_intervals.py:17: AssertionError
+__ test_mark_interval_native_text[305419896-305419921-0x12345678-0x12345690] ___
+
+start = 305419896, end = 305419921, want = '0x12345678-0x12345690'
+
+    @pytest.mark.parametrize("start,end,want", [
+        (0x400, 0x800, "0x00000400/22"),
+        (0x12345678, 0x12345679, "0x12345678"),
+        (0x12345678, 0x12345691, "0x12345678-0x12345690"),
+        (0x80000000, None, "0x80000000/1"),
+        (0, None, "0x00000000/0"),
+        (0, 1, "0x00000000"),
+        (0xffffffff, None, "0xffffffff"),
+    ])
+    def test_mark_interval_native_text(start, end, want):
+>       assert L._interval_text("mark", start.to_bytes(4, "big"),
+                                None if end is None else end.to_bytes(4, "big")) == want
+E       AssertionError: assert '0x78563412-0x90563412' == '0x12345678-0x12345690'
+E         
+E         - 0x12345678-0x12345690
+E         + 0x78563412-0x90563412
+
+tests/test_mark_intervals.py:17: AssertionError
+_________ test_mark_interval_native_text[2147483648-None-0x80000000/1] _________
+
+start = 2147483648, end = None, want = '0x80000000/1'
+
+    @pytest.mark.parametrize("start,end,want", [
+        (0x400, 0x800, "0x00000400/22"),
+        (0x12345678, 0x12345679, "0x12345678"),
+        (0x12345678, 0x12345691, "0x12345678-0x12345690"),
+        (0x80000000, None, "0x80000000/1"),
+        (0, None, "0x00000000/0"),
+        (0, 1, "0x00000000"),
+        (0xffffffff, None, "0xffffffff"),
+    ])
+    def test_mark_interval_native_text(start, end, want):
+>       assert L._interval_text("mark", start.to_bytes(4, "big"),
+                                None if end is None else end.to_bytes(4, "big")) == want
+E       AssertionError: assert '0x00000080/1' == '0x80000000/1'
+E         
+E         - 0x80000000/1
+E         ?   -
+E         + 0x00000080/1
+E         ?         +
+
+tests/test_mark_intervals.py:17: AssertionError
+____________________ test_mark_set_order_and_zero_sentinel _____________________
+
+    def test_mark_set_order_and_zero_sentinel():
+        # Deliberately shuffled raw kernel keys, including the initial end sentinel.
+        interval = {"flags": L.NFT_SET_INTERVAL, "ktype": L.TYPE_MARK, "klen": 4,
+                    "elements": [
+                        {"key": bytes.fromhex("12345679"), "flags": L.NFT_SET_ELEM_INTERVAL_END},
+                        {"key": bytes.fromhex("00000800"), "flags": L.NFT_SET_ELEM_INTERVAL_END},
+                        {"key": bytes.fromhex("12345678")},
+                        {"key": bytes.fromhex("00000000"), "flags": L.NFT_SET_ELEM_INTERVAL_END},
+                        {"key": bytes.fromhex("00000400")},
+                    ]}
+>       assert L.elements(interval) == ["0x00000400/22", "0x12345678"]
+E       AssertionError: assert ['0x00040000/... '0x78563412'] == ['0x00000400/... '0x12345678']
+E         
+E         At index 0 diff: '0x00040000/22' != '0x00000400/22'
+E         Use -v to get more diff
+
+tests/test_mark_intervals.py:31: AssertionError
+________________ test_mark_interval_maps_keep_values_host_order ________________
+
+    def test_mark_interval_maps_keep_values_host_order():
+        interval = {"flags": L.NFT_SET_INTERVAL | L.NFT_SET_MAP, "ktype": L.TYPE_MARK, "klen": 4,
+                    "dtype": L.TYPE_MARK, "dlen": 4, "elements": [
+                        {"key": bytes.fromhex("00000400"), "data": bytes.fromhex("78563412")},
+                        {"key": bytes.fromhex("00000800"), "flags": L.NFT_SET_ELEM_INTERVAL_END},
+                    ]}
+>       assert L.elements(interval) == ["0x00000400/22 : 0x12345678"]
+E       AssertionError: assert ['0x00040000/22 : 0x12345678'] == ['0x00000400/22 : 0x12345678']
+E         
+E         At index 0 diff: '0x00040000/22 : 0x12345678' != '0x00000400/22 : 0x12345678'
+E         Use -v to get more diff
+
+tests/test_mark_intervals.py:40: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_mark_intervals.py::test_mark_interval_native_text[1024-2048-0x00000400/22]
+FAILED tests/test_mark_intervals.py::test_mark_interval_native_text[305419896-305419897-0x12345678]
+FAILED tests/test_mark_intervals.py::test_mark_interval_native_text[305419896-305419921-0x12345678-0x12345690]
+FAILED tests/test_mark_intervals.py::test_mark_interval_native_text[2147483648-None-0x80000000/1]
+FAILED tests/test_mark_intervals.py::test_mark_set_order_and_zero_sentinel - ...
+FAILED tests/test_mark_intervals.py::test_mark_interval_maps_keep_values_host_order
+6 failed, 4 passed in 0.04s

@@ -7,7 +7,7 @@ set -e
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d)"
 cp "$ROOT/plugins/linux/nftables_lib.py" "$T/"
-mkdir -p "$T/tests" && cp "$ROOT/tests/conftest.py" "$ROOT/tests/test_lib.py" "$ROOT/tests/test_port_intervals.py" "$T/tests/" && cp -R "$ROOT/tests/fixtures" "$T/tests/"
+mkdir -p "$T/tests" && cp "$ROOT/tests/conftest.py" "$ROOT/tests/test_lib.py" "$ROOT/tests/test_port_intervals.py" "$ROOT/tests/test_mark_intervals.py" "$T/tests/" && cp -R "$ROOT/tests/fixtures" "$T/tests/"
 mkdir -p "$T/sample/expected" && cp "$ROOT"/sample/expected/serial-*.log "$T/sample/expected/"
 sed -i.bak 's#sys.path.insert(0, os.path.join(ROOT, "plugins", "linux"))#sys.path.insert(0, ROOT)#' "$T/tests/conftest.py"
 printf '[mutmut]\nsource_paths = nftables_lib.py\npytest_add_cli_args_test_selection = tests/\nalso_copy = tests/\n    sample/\n' > "$T/setup.cfg"

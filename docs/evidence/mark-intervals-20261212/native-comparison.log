@@ -1,0 +1,11 @@
+aligned: 0x00000400/22 == nft
+one: 0x12345678 == nft
+unaligned: 0x12345678-0x12345690 == nft
+tail: 0x80000000/1 == nft
+whole: 0x00000000/0 == nft
+zero: 0x00000000 == nft
+last: 0xffffffff == nft
+plain: host-order key == nft
+marks: network-order key / host-order value == nft
+verdicts: network-order key / accept == nft
+10/10 native cases match; fixture keys, not a new memory capture

@@ -63,7 +63,8 @@ This is native-tool output plus decoder regression evidence, not an incident-res
 endorsement. The new aligned intervals were not added to the released memory dumps, so this does not claim a
 new end-to-end memory capture for those cases. The existing three-kernel memory tests guard the unchanged reader.
 
-Other interval datatypes are outside this correction. In particular, host-order mark intervals require separate
-byte-order validation, and interface-name wildcard intervals require string reconstruction. Do not assume the
-text for those cases is an exact native rendering. This is not a claim that every possible nftables ruleset is
-supported; the write-up lists the broader reader and expression limits.
+Other interval datatypes are outside this port/Ethernet correction. The subsequent
+[mark interval correction](../mark-intervals-20261212/README.md) validates simple rbtree mark keys against native
+output; it does not add a new memory capture. Interface-name wildcard intervals still require string
+reconstruction. This is not a claim that every possible nftables ruleset is supported; the write-up lists the
+broader reader and expression limits.
